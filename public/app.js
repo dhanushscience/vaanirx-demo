@@ -50,6 +50,9 @@ const LINES = [
 ];
 const SAMPLES = Object.fromEntries(['en', 'kn', 'hi'].map((l) => [l, LINES.map((line) => line[l]).join('\n')]));
 
+// Read-aloud script: the doctor's medicine lines only (clean, near-miss, look-alike, cancelled).
+const SCRIPTS = Object.fromEntries(['en', 'kn', 'hi'].map((l) => [l, [2, 3, 4, 6].map((i) => LINES[i][l].replace(/^[^:]+:\s*/, ''))]));
+
 const BLOCK_FLAGS = ['near', 'unknown', 'strength-differs', 'conflict', 'unsupported', 'suffix', 'duplicate', 'restored', 'later'];
 const AMBER_FLAGS = ['script', 'lookalike', 'strength-list', 'food-missing', 'twice', 'speaker'];
 
@@ -448,18 +451,42 @@ function blockers(items, elapsed) {
   return out;
 }
 
+const SLOT_MINUTES = [480, 810, 1080, 1260];
+const dueItems = (items, slot) => items.filter((i) => i.slots && i.slots[slot] > 0);
+
+// The slot that starts at this minute of the day, if it has medicines and has not fired yet.
+function dueSlot(items, minute, fired = new Set()) {
+  const slot = SLOT_MINUTES.indexOf(minute);
+  const due = slot < 0 || fired.has(slot) ? [] : dueItems(items, slot);
+  return due.length ? { slot, items: due } : null;
+}
+
+// Splits speech text into pieces the TTS server accepts, preferring line, sentence, then word breaks.
+function chunks(text, max = 599) {
+  const parts = [];
+  let rest = text.trim();
+  while (rest.length > max) {
+    const head = rest.slice(0, max + 1);
+    const found = [/\n/g, /[.।?!] /g, / /g].map((p) => [...head.matchAll(p)].pop()).find((m) => m && m.index > 0);
+    const at = found ? found.index + (found[0].length > 1 ? 1 : 0) : max;
+    parts.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  return rest ? [...parts, rest] : parts;
+}
+
 // shortcut: no dates or course end; add scheduler in full build
 function nextDose(items, hour) {
-  const due = (slot) => items.filter((i) => i.slots && i.slots[slot] > 0);
-  const all = [8, 14, 18, 21].map((at, slot) => ({ at, slot, items: due(slot) })).filter((s) => s.items.length);
-  const today = all.find((s) => s.at > hour);
+  const all = SLOT_MINUTES.map((m, slot) => ({ at: m / 60, slot, items: dueItems(items, slot) })).filter((s) => s.items.length);
+  // A dose stays current for half an hour, so the button agrees with the reminder popup.
+  const today = all.find((s) => s.at + 0.5 > hour);
   const pick = today || all[0];
   return pick ? { slot: pick.slot, tomorrow: !today, items: pick.items } : null;
 }
 
 // Patient-facing wording. Kannada and Hindi are not checked by native speakers.
 const L = {
-  en: { voice: 'en-IN', language: 'English',
+  en: { meal: { before: 'Before food', after: 'After food' }, again: 'Hear again', close: 'Close', voice: 'en-IN', language: 'English',
     slot: ['Morning', 'Afternoon', 'Evening', 'Night'],
     plain: ['in the morning', 'in the afternoon', 'in the evening', 'at night'],
     after: ['after breakfast', 'after lunch', 'in the evening after food', 'after dinner'],
@@ -469,7 +496,7 @@ const L = {
     none: 'There is no medicine due. Ask your doctor.', next: (t) => (t ? 'Your next dose is tomorrow.' : 'Here is your next dose.'),
     check: 'Check the name on the strip.', title: (n) => `Medicines for ${n}`, footer: 'Always check the medicine name on the strip. Ask your doctor if you have questions.',
     words: ['Medicine', 'Time', 'Phone'], labels: ['What do I take now?', 'My reminders', 'Call me'], call: 'You will get a call. (simulated)' },
-  hi: { voice: 'hi-IN', language: 'Hindi',
+  hi: { meal: { before: 'खाने से पहले', after: 'खाने के बाद' }, again: 'फिर सुनें', close: 'बंद करें', voice: 'hi-IN', language: 'Hindi',
     slot: ['सुबह', 'दोपहर', 'शाम', 'रात'],
     plain: ['सुबह', 'दोपहर में', 'शाम को', 'रात को'],
     after: ['सुबह नाश्ते के बाद', 'दोपहर के खाने के बाद', 'शाम को खाने के बाद', 'रात के खाने के बाद'],
@@ -479,7 +506,7 @@ const L = {
     none: 'अभी कोई दवा नहीं है। डॉक्टर से पूछें।', next: (t) => (t ? 'आपकी अगली खुराक कल है।' : 'यह आपकी अगली खुराक है।'),
     check: 'पत्ते पर नाम जाँचें।', title: (n) => `${n} के लिए दवा`, footer: 'पत्ते पर दवा का नाम ज़रूर जाँचें। सवाल हो तो डॉक्टर से पूछें।',
     words: ['दवा', 'समय', 'फ़ोन'], labels: ['अभी कौन सी दवा लूँ?', 'मेरी याद दिलाने वाली बातें', 'मुझे फ़ोन करें'], call: 'आपको फ़ोन आएगा। (simulated)' },
-  kn: { voice: 'kn-IN', language: 'Kannada',
+  kn: { meal: { before: 'ಊಟಕ್ಕೆ ಮೊದಲು', after: 'ಊಟ ಆದ ಮೇಲೆ' }, again: 'ಮತ್ತೆ ಕೇಳಿ', close: 'ಮುಚ್ಚಿ', voice: 'kn-IN', language: 'Kannada',
     slot: ['ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ', 'ರಾತ್ರಿ'],
     plain: ['ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ', 'ರಾತ್ರಿ'],
     after: ['ಬೆಳಿಗ್ಗೆ ತಿಂಡಿ ಆದ ಮೇಲೆ', 'ಮಧ್ಯಾಹ್ನ ಊಟ ಆದ ಮೇಲೆ', 'ಸಂಜೆ ಊಟ ಆದ ಮೇಲೆ', 'ರಾತ್ರಿ ಊಟ ಆದ ಮೇಲೆ'],
@@ -591,10 +618,13 @@ function init() {
 
   // Cancels anything that depends on the draft being unchanged.
   function revoke() {
+    hush();
+    $('#reminder').close();
+    $('#reminder').replaceChildren();
+    Object.assign(app, { clock: 420, fired: new Set() });
     clearTimeout(app.pending);
     app.pending = null;
     app.approved = null;
-    window.speechSynthesis?.cancel();
     document.body.classList.remove('approved');
     $('#finger').hidden = true;
     renderOutputs();
@@ -752,6 +782,7 @@ function init() {
       $('#finger').hidden = true;
       if (blockers(app.items, app.elapsed).length) return updateLock();
       app.approved = structuredClone({ patient: PATIENTS[app.patient], items: app.items.filter((i) => !i.removed) });
+      $('#sheetlang').value = app.approved.patient.lang;
       document.body.classList.add('approved');
       renderOutputs();
       updateLock();
@@ -761,7 +792,59 @@ function init() {
     updateLock();
   }
 
-  function sheet({ patient, items }) {
+  const draw = (label, viewBox, shapes, className) => {
+    const make = (tag, attrs) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    };
+    const svg = make('svg', { viewBox, class: className, ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }) });
+    svg.append(...shapes.map(([tag, attrs]) => make(tag, attrs)));
+    return svg;
+  };
+  const ink = { stroke: '#14240f', 'stroke-width': 3 };
+  const line = (d) => ['path', { d, ...ink, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }];
+  const disc = (cx, cy, r, fill) => ['circle', { cx, cy, r, ...ink, fill }];
+  // Morning: sun rising. Afternoon: full sun. Evening: sun setting. Night: moon.
+  const SLOT_ART = [
+    [line('M4 40h40M12 40a12 12 0 0 1 24 0M24 22V6M17 13l7-7 7 7M6 27l5 4M42 27l-5 4')],
+    [disc(24, 24, 10, '#ffc21a'), line('M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M9 39l4-4')],
+    [line('M4 40h40M12 40a12 12 0 0 1 24 0M24 6v16M17 15l7 7 7-7M6 27l5 4M42 27l-5 4')],
+    [['path', { d: 'M30 5a20 20 0 1 0 13 28A17 17 0 0 1 30 5z', ...ink, fill: '#26357a' }]],
+  ];
+  const slotArt = (slot, label) => draw(label, '0 0 48 48', SLOT_ART[slot], 'art');
+  // Drawn from the same look words the patient hears; an unlisted medicine gets no picture.
+  const tabletArt = (name) => {
+    const look = findMedicine(name)?.look.en;
+    if (!look) return '';
+    const size = look.includes('small') ? 0.7 : look.includes('large') ? 1 : 0.85;
+    const long = look.includes('long');
+    const [w, h] = (long ? [58, 22] : look.includes('oval') ? [52, 30] : [40, 40]).map((n) => n * size);
+    const fill = look.includes('yellow') ? '#ffd83d' : look.includes('pink') ? '#f5a3bd' : '#fff';
+    const style = { ...ink, 'stroke-width': 2.5, fill };
+    const shape = look.includes('oval') ? ['ellipse', { cx: 32, cy: 24, rx: w / 2, ry: h / 2, ...style }]
+      : ['rect', { x: 32 - w / 2, y: 24 - h / 2, width: w, height: h, rx: h / 2, ...style }];
+    return draw(look, '0 0 64 48', [shape, ...(look.includes('line') ? [line(`M32 ${24 - h / 2}v${h}`)] : [])], 'pill');
+  };
+  const plateArt = () => draw('', '0 0 64 48', [disc(40, 24, 19, '#fff'), disc(40, 24, 9, '#e8c37a'), line('M9 6v36M4 6v9a5 5 0 0 0 10 0V6')], 'art');
+  // Patient-language words with small English underneath.
+  const both = (lang, pick) => [el('strong', { textContent: pick(L[lang]) }),
+    ...(lang === 'en' ? [] : [el('small', { lang: 'en', textContent: pick(L.en) })])];
+  const foodArt = (item, lang) => (item.food ? [el('div', { className: 'food' }, plateArt(), ...both(lang, (t) => t.meal[item.food]))] : []);
+  const dots = (n) => draw(n ? `${n} tablet` : 'none', '0 0 64 32', n === 2 ? [disc(16, 16, 13, '#14690a'), disc(48, 16, 13, '#14690a')]
+    : n ? [disc(32, 16, 14, '#14690a')] : [['path', { d: 'M24 16h16', stroke: '#9aa8b4', 'stroke-width': 2 }]], 'dot');
+
+  function medicineBlock(item, lang) {
+    return el('section', { className: 'med' },
+      el('div', { className: 'medhead' }, tabletArt(item.name),
+        el('h4', { textContent: `${item.name} ${item.strength}`, lang: 'en' }),
+        el('div', {}, ...both(lang, (t) => t.days(item.days)))),
+      el('div', { className: 'medrow' }, ...item.slots.map((n, slot) => el('div', { className: 'cell' },
+        slotArt(slot, ''), ...both(lang, (t) => t.slot[slot]), dots(n))),
+      ...foodArt(item, lang)));
+  }
+
+  function sheet({ patient, items }, lang) {
     const row = (tag, cells) => el('tr', {}, ...cells.map((c) => el(tag, { textContent: c })));
     const front = el('div', { className: 'page' },
       el('h3', { textContent: `Prescription for ${patient.en}` }),
@@ -770,32 +853,123 @@ function init() {
         el('tbody', {}, ...items.map((i) => row('td', [i.name, i.strength, `${i.slots.join('-')} (${doseWords(i.slots)})`,
           i.food ? `${i.food} food` : '', String(i.days)])))),
       el('p', { textContent: 'Simulated approval (demo)' }));
-    const t = L[patient.lang];
-    const back = el('div', { className: 'page back', lang: patient.lang },
-      el('h3', { textContent: t.title(patient.name) }),
-      el('ul', {}, ...reminderLines(items, patient.lang).map((line) => el('li', { textContent: line }))),
-      el('p', { textContent: t.footer }));
+    const back = el('div', { className: 'page back', lang },
+      el('h3', {}, ...both(lang, (t) => t.title(lang === patient.lang && t !== L.en ? patient.name : patient.en))),
+      ...items.map((i) => medicineBlock(i, lang)),
+      el('div', {}, ...both(lang, (t) => t.footer)));
     return [front, back];
   }
 
-  function speak(text, lang) {
+  let turn = 0;
+  let audio = null;
+  const talking = (on) => $('.handset')?.classList.toggle('talking', on);
+  function hush() {
+    turn += 1;
+    audio?.pause();
+    audio = null;
+    window.speechSynthesis?.cancel();
+    talking(false);
+  }
+
+  function browserVoice(text, lang, note) {
     const synth = window.speechSynthesis;
-    synth?.cancel();
-    $('#spoken').textContent = text;
     const local = (synth?.getVoices() || []).filter((v) => v.localService === true);
     const tag = (v) => v.lang.toLowerCase().replace('_', '-');
     const voice = local.find((v) => tag(v) === L[lang].voice.toLowerCase()) || local.find((v) => tag(v).split('-')[0] === lang);
-    $('#voice').textContent = voice ? '' : `no offline ${L[lang].language} voice`;
-    if (!voice) return;
-    const talking = (on) => () => $('.handset')?.classList.toggle('talking', on);
+    note.textContent = voice ? '' : `no offline ${L[lang].language} voice`;
+    if (!voice) return talking(false);
     synth.speak(Object.assign(new SpeechSynthesisUtterance(text),
-      { voice, lang: voice.lang, onstart: talking(true), onend: talking(false), onerror: talking(false) }));
+      { voice, lang: voice.lang, onstart: () => talking(true), onend: () => talking(false), onerror: () => talking(false) }));
+  }
+
+  // Local TTS server first; static hosting has none, so fall back to the browser voice.
+  function speak(text, lang, note) {
+    hush();
+    const mine = turn;
+    note.textContent = '';
+    // Short chunks start sooner on a slow server. The server rejects the Latin demo tag in Indian voices.
+    const parts = chunks(text.replace(/s*(simulated)/g, ''), 250);
+    const load = (n) => new Audio(`/tts?lang=${lang}&text=${encodeURIComponent(parts[n])}`);
+    let ready = null;
+    const play = (n) => {
+      if (n >= parts.length) return talking(false);
+      const player = ready || load(n);
+      ready = null;
+      note.textContent = 'Preparing voice…';
+      let failed = false;
+      // An error event and a rejected play() both arrive; only the first counts.
+      const fail = () => {
+        if (failed || mine !== turn) return;
+        failed = true;
+        player.pause();
+        browserVoice(parts.slice(n).join('\n'), lang, note);
+      };
+      player.onerror = fail;
+      player.onplaying = () => {
+        if (mine !== turn) return;
+        note.textContent = '';
+        talking(true);
+        if (n + 1 < parts.length) ready = load(n + 1); // fetch the next piece while this one plays
+      };
+      player.onended = () => { if (mine === turn) play(n + 1); };
+      audio = player;
+      player.play().catch(fail);
+    };
+    play(0);
+  }
+
+  function tell(text, lang) {
+    $('#spoken').textContent = text;
+    speak(text, lang, $('#voice'));
+  }
+
+  const timeText = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  function showTime() {
+    $('#clock').hidden = !app.approved;
+    $('#time').textContent = timeText(app.clock);
+  }
+
+  function remind() {
+    const due = app.approved && dueSlot(app.approved.items, app.clock, app.fired);
+    if (!due) return;
+    app.fired.add(due.slot);
+    const { lang } = app.approved.patient;
+    const t = L[lang];
+    const words = (l) => spokenDose({ ...due, tomorrow: false }, l);
+    const box = $('#reminder');
+    const note = el('p', { lang: 'en' });
+    const hear = (l) => () => speak(words(l), l, note);
+    box.lang = lang;
+    box.replaceChildren(
+      el('div', { className: 'when' }, el('img', { src: 'logo.png', alt: '', width: 90, height: 73 }), slotArt(due.slot, t.slot[due.slot]),
+        el('h2', { id: 'remindhead', textContent: `${t.slot[due.slot]} ${timeText(app.clock)}` })),
+      ...due.items.map((i) => el('div', { className: 'due' }, tabletArt(i.name),
+        el('h3', { lang: 'en', textContent: `${i.name} ${i.strength}` }), ...foodArt(i, lang))),
+      el('p', { className: 'say', textContent: words(lang) }),
+      ...(lang === 'en' ? [] : [el('p', { lang: 'en', textContent: words('en') })]),
+      note,
+      el('div', { className: 'actions' }, button(t.again, hear(lang), 'primary'),
+        el('button', { type: 'button', lang: 'en', textContent: 'Hear in English', onclick: hear('en') }),
+        button(t.close, () => { hush(); box.close(); })));
+    box.showModal();
+    box.scrollTop = 0; // focusing a button would scroll past the pictures
+    hear(lang)();
+  }
+
+  function setClock(minute) {
+    if (!app.approved) return;
+    hush();
+    app.clock = minute;
+    app.fired.clear();
+    showTime();
+    remind();
   }
 
   function renderOutputs() {
     const done = app.approved;
-    $('#sheet').replaceChildren(...(done ? sheet(done) : [el('p', { className: 'empty', textContent: NOT_APPROVED })]));
-    $('#print').hidden = !done;
+    renderSheet();
+    $('#printing').hidden = !done;
+    showTime();
     if (!done) {
       $('#phone').replaceChildren(el('p', { className: 'empty', textContent: NOT_APPROVED }));
       return;
@@ -811,12 +985,39 @@ function init() {
     const picture = (n, node, onclick, className) => tile(node, t.words[n], `${t.words[n]}: ${t.labels[n]}`, onclick, className);
     $('#phone').replaceChildren(el('div', { className: 'handset', lang },
       picture(0, el('img', { src: 'logo.png', alt: '' }),
-        () => speak(spokenDose(nextDose(done.items, new Date().getHours()), lang), lang), 'ask'),
+        () => tell(spokenDose(nextDose(done.items, app.clock / 60), lang), lang), 'ask'),
       el('div', { className: 'more' },
-        picture(1, icon(ICONS.clock), () => speak(reminderLines(done.items, lang).join('\n'), lang), 'times'),
-        picture(2, icon(ICONS.phone), () => speak(t.call, lang), 'call')),
+        picture(1, icon(ICONS.clock), () => tell(reminderLines(done.items, lang).join('\n'), lang), 'times'),
+        picture(2, icon(ICONS.phone), () => tell(t.call, lang), 'call')),
       el('p', { id: 'spoken', ariaLive: 'polite' }),
       el('p', { id: 'voice', lang: 'en' })));
+  }
+
+  function renderSheet() {
+    $('#sheet').replaceChildren(...(app.approved ? sheet(app.approved, $('#sheetlang').value)
+      : [el('p', { className: 'empty', textContent: NOT_APPROVED })]));
+  }
+
+  // Display only: nothing here becomes a card until Extract.
+  function renderHeard() {
+    clearTimeout(app.listening);
+    const { items, unparsed } = extract($('#transcript').value);
+    $('#heard').hidden = !items.length && !unparsed.length;
+    $('#heard ul').replaceChildren(...items.map((i) => {
+      const status = state(i);
+      const unsafe = status === 'block' || status === 'cancelled';
+      return el('li', { className: status },
+        el('strong', { textContent: unsafe ? i.name : `${i.name} ${i.strength}` }), `: ${STATE_WORDS[status]}. `,
+        unsafe ? 'Needs review.' : `${doseWords(i.slots)}; ${i.food ? `${i.food} food` : 'food not stated'}; ${i.days} days.`);
+    }), ...unparsed.map((text) => el('li', { className: 'block', textContent: `Not read as a medicine: ${text}` })));
+  }
+
+  function renderScript() {
+    const lang = $('#scriptlang').value;
+    const labels = ['Clear', 'Misheard name', 'Look-alike', 'Cancelled'];
+    $('#script ol').replaceChildren(...SCRIPTS[lang].map((text, i) => el('li', {},
+      el('span', { className: 'chip', textContent: labels[i] }), ' ', el('span', { lang, textContent: text }))));
+    $('#transcript').placeholder = `${SCRIPTS[lang][0]} (typing and pasting also work)`;
   }
 
   function renderTranslation() {
@@ -833,6 +1034,7 @@ function init() {
       $('#transcript').value = '';
       reset();
       renderTranslation();
+      renderHeard();
       say(`Patient changed to ${patient.en}. Consultation cleared.`);
     });
     $('#patients').append(el('label', { className: 'choice' }, radio,
@@ -841,13 +1043,36 @@ function init() {
   $('#medicines').append(...MEDICINES.map((m) => el('option', { value: m.name })));
   for (let n = 1; n <= 5; n++) $(`#tab${n}`).addEventListener('click', () => show(n));
   $('#next').addEventListener('click', () => show(2));
-  $('#transcript').addEventListener('input', () => { reset(); renderTranslation(); });
+  $('#transcript').addEventListener('input', () => {
+    reset();
+    renderTranslation();
+    clearTimeout(app.listening);
+    $('#heard').hidden = true;
+    app.listening = setTimeout(renderHeard, 1200);
+  });
+  $('#scriptlang').addEventListener('change', renderScript);
+  $('#sheetlang').addEventListener('change', renderSheet);
+  $('#jumps').append(...SLOT_MINUTES.map((minute, slot) => button(`${L.en.slot[slot]} ${timeText(minute).replace(/^0/, '')}`, () => setClock(minute - 3))));
+  $('#settime').addEventListener('change', () => {
+    const [h, m] = $('#settime').value.split(':').map(Number);
+    if (Number.isInteger(m)) setClock(h * 60 + m);
+  });
+  $('#reminder').addEventListener('cancel', hush);
+  // One simulated minute per second, only while the patient phone is on screen.
+  setInterval(() => {
+    if (!app.approved || app.screen !== 5 || document.hidden || $('#reminder').open) return;
+    app.clock = (app.clock + 1) % 1440;
+    if (!app.clock) app.fired.clear();
+    showTime();
+    remind();
+  }, 1000);
   $('#view').addEventListener('change', renderTranslation);
   for (const lang of Object.keys(SAMPLES)) {
     $(`#sample-${lang}`).addEventListener('click', () => {
       reset();
       $('#transcript').value = SAMPLES[lang];
       renderTranslation();
+      renderHeard();
       say(`${L[lang].language} sample consultation loaded.`);
     });
   }
@@ -869,11 +1094,13 @@ function init() {
   // Browsers may restore typed text on reload; nothing is meant to survive it.
   $('#transcript').value = '';
   $('#view').value = '';
+  $('#scriptlang').value = 'en';
+  renderScript();
   reset();
   show(1);
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { MEDICINES, PATIENTS, SAMPLES, LINES, extract, translate, state, lockSeconds, blockers, nextDose, spokenDose, reminderLines };
+  module.exports = { MEDICINES, PATIENTS, SAMPLES, LINES, extract, translate, state, lockSeconds, blockers, nextDose, spokenDose, reminderLines, SCRIPTS, dueSlot, chunks };
 }
 if (typeof document !== 'undefined') init();

@@ -72,6 +72,36 @@ th, td { padding: 8px; border: 1px solid #7b8a97; text-align: left; vertical-ali
 .talking .ask img { animation: talk .5s ease-in-out infinite alternate; }
 @keyframes talk { to { transform: scale(1.07); } }
 #spoken { margin: 0; font-size: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
+.panel { margin: 12px 0; padding: 8px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+#script li { margin: 6px 0; font-size: 1.15rem; }
+#heard ul { padding: 0; list-style: none; }
+#heard li { margin: 6px 0; padding: 6px 10px; border: 3px solid #2e7d32; border-radius: 8px; }
+#heard li.block { border-color: #b3261e; background: #fdeceb; }
+#heard li.amber { border-color: #b87500; background: #fff6e0; }
+#heard li.cancelled { border-color: #66737f; background: #eceff1; }
+#time { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.back { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.back small, .back strong, dialog .food small, dialog .food strong { display: block; }
+.med { margin: 8px 0; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; break-inside: avoid; }
+.medhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.medhead h4 { flex: 1; margin: 0; font-size: 1.7rem; }
+.medrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.cell, .food { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+.cell { border: 1px solid #7b8a97; border-radius: 8px; padding: 4px 2px; }
+.food { grid-column: 5; }
+.art { width: 48px; height: 40px; fill: none; }
+.pill { width: 80px; height: 60px; }
+.dot { width: 64px; max-width: 100%; height: 32px; margin-top: auto; }
+dialog { width: min(34rem, 94vw); max-height: 92vh; padding: 16px; color: var(--ink); border: 6px solid var(--brand); border-radius: 24px; text-align: center; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+.when, .due { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.when .art { width: 80px; height: 80px; }
+.due { margin: 8px 0; padding: 8px; border: 2px solid var(--line); border-radius: 16px; }
+.due h3 { font-size: 1.8rem; }
+.due .pill { width: 128px; height: 96px; }
+dialog .food .art { width: 80px; height: 60px; }
+dialog .say { font-size: 1.2rem; font-weight: 700; }
+dialog .actions { position: sticky; bottom: -16px; justify-content: center; padding: 8px 0; background: var(--paper); }
 .print-guard { display: none; }
 @media (prefers-reduced-motion: reduce) { .print-ring, .talking .ask img { animation: none; } }
 @media print {
@@ -79,7 +109,9 @@ th, td { padding: 8px; border: 1px solid #7b8a97; text-align: left; vertical-ali
   body > *, main > *, #s4 > :not(#sheet) { display: none !important; }
   body.approved > main, body.approved #s4, body.approved #sheet { display: block !important; }
   body:not(.approved) > .print-guard { display: block !important; font-size: 2rem; }
-  .page { margin: 0; border: 0; padding: 0; }
+  @page { size: A4; margin: 12mm; }
+  .page { margin: 0; border: 0; padding: 0; overflow: visible; }
+  .back { font-size: 11pt; }
   .back { break-before: page; }
 }
 @media screen { table { display: block; overflow-x: auto; } }

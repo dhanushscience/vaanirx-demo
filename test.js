@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { SAMPLES, LINES, PATIENTS, translate, reminderLines, extract, state, lockSeconds, blockers, nextDose, spokenDose } = require('./public/app.js');
+const { SAMPLES, LINES, PATIENTS, translate, reminderLines, extract, state, lockSeconds, blockers, nextDose, spokenDose, SCRIPTS, dueSlot, chunks } = require('./public/app.js');
 
 const brief = (i) => [i.name, i.strength, i.slots, i.food, i.days, state(i), i.flags];
 const one = (text) => {
@@ -213,6 +213,29 @@ for (const s of ['raat ko khane ke baad paanch din ke liye le lijiye', 'night af
 
 for (const before of ["Don't take this.", 'If fever comes.', 'ಜ್ವರ ಇದ್ದರೆ.']) {
   assert.equal(state(one(`Doctor: ${before} Dolo 650 mg night after food 5 days.`)), 'block', before);
+}
+
+// Reminder slots.
+assert.equal(dueSlot([dolo], 480).slot, 0);
+assert.equal(dueSlot([dolo], 1260).items.length, 1);
+assert.deepEqual([dueSlot([dolo], 479), dueSlot([dolo], 810), dueSlot([dolo], 480, new Set([0])), dueSlot([], 480)], [null, null, null, null]);
+assert.equal(nextDose([dolo], 8).slot, 0);
+// TTS chunking.
+assert.deepEqual(chunks('Short.'), ['Short.']);
+for (const text of [Array(40).fill(reminderLines([dolo], 'kn')[0]).join('\n'), 'a'.repeat(1500), 'word '.repeat(400).trim()]) {
+  const parts = chunks(text);
+  assert.ok(parts.length > 1 && parts.every((p) => p && p.length < 600));
+  assert.equal(parts.join('').replace(/\s/g, ''), text.replace(/\s/g, ''));
+}
+// Read-aloud script, as dictated: no speaker labels, on separate lines or one line.
+for (const lang of ['en', 'kn', 'hi']) {
+  for (const text of [SCRIPTS[lang].join('\n'), SCRIPTS[lang].join(' '), SCRIPTS[lang].join(' ').replace(/।/g, '.')]) {
+    const got = extract(text);
+    assert.deepEqual(got.unparsed, [], text);
+    assert.deepEqual(got.items.map((i) => [i.name, i.slots, i.food, i.days, state(i)]),
+      // No speaker label is dictated, so the clean medicine is amber ("check"), not ok.
+      sample.items.map((i, n) => [i.name, i.slots, i.food, i.days, n ? state(i) : 'amber']), text);
+  }
 }
 
 console.log('All tests passed');

@@ -1,10 +1,84 @@
 # VaaniRx pitch deck
 
-1. **VaaniRx: your words become the prescription.** A voice-first consultation assistant for small clinics in India. The doctor speaks, checks and signs. The patient hears it back in their own language.
-2. **Problem.** Many patients cannot read the English drug names on their prescription, so they go by colour and shape. They forget timing and advice, and they repeat their history at every visit. Studies cite about 5.2 million medical errors a year in India.
-3. **Solution.** Live transcription of the consultation, extraction of each medicine with dose and timing, a time-locked doctor review with biometric sign-off (full build), and a two-sided printout: English prescription for the pharmacy, plain-language summary for the patient. Reminders and answers by voice, by app or by phone call (full build).
-4. **Who it is for.** Doctors at small clinics seeing 20 to 60 patients a day, who pay. Their patients, especially elderly people, people with limited reading ability, regional-language speakers and feature-phone users, who use it free.
-5. **Safety by design.** The AI never decides. Nothing prints until the doctor has spent the minimum review time, opened every flagged item, and signed with fingerprint or Face ID (full build). Each doctor's own medicine glossary improves recognition with every correction (full build).
-6. **What it depends on.** Speech recognition, an LLM for extraction, text to speech, telephony and device biometrics (full build). The prototype runs with no keys at all and uses sample data and simple rules. In the full build, each provider sits behind an adapter, so if a provider gets costly we switch, or move work to rules and an open model.
-7. **Launch plan.** 10 clinics in one district and one language, set up in person. Prove the safety numbers. Grow through doctor networks, medical associations and pharmacy distributors. Reach patients through clinic posters and health workers.
-8. **How we built it.** An orchestrator agent ran product, medical safety, UX, security, red team and architecture agents in parallel. A critic scored their outputs and failed five of them. One rework round followed; two still scored below the bar, so the orchestrator ruled on the open items. A spec writer then wrote the build spec, an implementation agent built the demo from it, and a safety review found extraction bugs that were fixed. All agent outputs are in the repo.
+## 1. VaaniRx: your words become the prescription
+
+- Voice-first consultation assistant for Indian clinics
+- Doctor speaks
+- Checks and signs
+- Patient hears
+- Demo: sample data, not for patient use
+
+## 2. Problem
+
+- Many patients cannot read drug names; they go by colour and shape
+- They forget timing and advice
+- They repeat history every visit
+- 5.2 million
+- medical errors a year in India (studies cite; all kinds)
+
+## 3. Solution
+
+- Speak. In the demo: Typed or Wispr Flow: EN, KN, HI. Full build: Live transcription
+- Draft. In the demo: Simple rules. Full build: LLM extraction
+- Review. In the demo: Review lock; approval simulated. Full build: Biometric sign-off
+- Print. In the demo: Pictorial two-sided sheet. Full build: Pharmacy QR
+- Remind. In the demo: Simulated clock, offline Docker voice. Full build: App and phone calls
+
+## 4. Who it is for
+
+- Doctor (Pays): 20 to 60 patients a day
+- Elderly (Free): Told what to take, and when
+- Limited reading (Free): Or regional language only
+- Feature phone (Free): Phone line: full build
+
+## 5. Safety by design
+
+- AI never decides. The doctor does.
+- Draft
+- Minimum review time
+- Flags opened, blocks fixed
+- Signature (simulated)
+- All three
+- Print
+- In the demo: browser lock, can be bypassed
+- Full build: server lock, biometrics, doctor glossary learning
+
+## 6. What it depends on
+
+- Full build: Speech recognition, behind a swappable adapter; fallback: Browser speech
+- Full build: LLM extraction, behind a swappable adapter; fallback: Rule parser
+- Full build: Text to speech, behind a swappable adapter; fallback: Device voices
+- Full build: Telephony, behind a swappable adapter; fallback: SMS and printout
+- Full build: Biometrics, behind a swappable adapter; fallback: Logged PIN
+- In the demo: no keys, simple rules, offline Docker voice
+- Voice models: non-commercial licence
+
+## 7. Launch plan
+
+- Weeks 1 to 6
+- 10 clinics, one district, one language
+- Weeks 6 to 12
+- Prove safety numbers
+- Months 3 to 6
+- Doctor networks, medical associations, pharmacy distributors
+- Reach patients
+- Clinic posters and health workers
+
+## 8. How we built it
+
+- Claude Sonnet and Haiku agents
+- Orchestrator
+- Product
+- Medical safety
+- UX
+- Security
+- Red team
+- Architecture
+- Critic
+- failed 5 of 6
+- Fixer
+- Spec
+- Build
+- One rework; 2 still below bar, orchestrator ruled
+- Safety reviews: bugs found and fixed
+- Ran in parallel; outputs in repo

@@ -35,9 +35,23 @@
     <section id="s2" aria-labelledby="h2" hidden>
       <h2 id="h2">Consultation</h2>
       <p><span class="chip">LLM: key not set</span> Keyword rules read the text in this browser.</p>
+      <div id="script" class="panel">
+        <h3>Read this aloud</h3>
+        <label for="scriptlang">Script language</label>
+        <select id="scriptlang">
+          <option value="en">English</option>
+          <option value="kn" lang="kn">ಕನ್ನಡ</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+        </select>
+        <ol></ol>
+      </div>
       <label for="transcript">Click here, hold your Wispr Flow key and speak</label>
-      <textarea id="transcript" rows="10" autocomplete="off" spellcheck="false" aria-describedby="warning"
-        placeholder="Doctor: ... (typing and pasting also work)"></textarea>
+      <textarea id="transcript" rows="10" autocomplete="off" spellcheck="false" aria-describedby="warning"></textarea>
+      <div id="heard" class="panel" aria-live="polite" hidden>
+        <h3>Heard so far</h3>
+        <p>Preview only. Press Extract to review.</p>
+        <ul></ul>
+      </div>
       <p id="warning" class="warning">Wispr Flow and browser speech services may process audio or text off this device. Use made-up speech only.</p>
       <div class="actions">
         <button type="button" id="sample-en">Load English sample</button>
@@ -75,15 +89,30 @@
 
     <section id="s4" aria-labelledby="h4" hidden>
       <h2 id="h4">Printout</h2>
-      <button type="button" id="print" class="primary" hidden>Print</button>
+      <div id="printing" hidden>
+        <label for="sheetlang">Patient sheet language</label>
+        <select id="sheetlang">
+          <option value="kn" lang="kn">ಕನ್ನಡ</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="en">English</option>
+        </select>
+        <div class="actions"><button type="button" id="print" class="primary">Print</button></div>
+      </div>
       <div id="sheet"></div>
     </section>
 
     <section id="s5" aria-labelledby="h5" hidden>
       <h2 id="h5">Patient phone</h2>
+      <div id="clock" class="panel" hidden>
+        <p>Demo clock (judge control): <output id="time"></output> simulated, 1 minute per second.</p>
+        <div id="jumps" class="actions"></div>
+        <label for="settime">Set simulated time</label>
+        <input type="time" id="settime">
+      </div>
       <div id="phone"></div>
     </section>
   </main>
+  <dialog id="reminder" aria-labelledby="remindhead"></dialog>
   <p class="print-guard">Not approved</p>
 </body>
 </html>

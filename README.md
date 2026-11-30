@@ -1,6 +1,10 @@
 # VaaniRx demo
 
+<img src="public/logo.png" alt="VaaniRx" width="160">
+
 A clickable walkthrough of a voice-first consultation assistant for small clinics in India.
+
+[How it works](docs/HOW_IT_WORKS.md) · [Requirements](REQUIREMENTS.md) · [Pitch deck (PDF)](deck.pdf) · [Video](video-out/vaanirx-demo.mp4)
 
 **This is a demo with sample data only. It is not for patient use.** No real patient data, no real OTP, no real biometric, no real call or SMS. Do not enter real patient information.
 
@@ -12,19 +16,27 @@ docker compose up
 
 Then open http://localhost:3000. The server listens on 127.0.0.1 only. No API keys or `.env` file are needed.
 
+**The first run takes several minutes**: it downloads about 350 MB of offline voice models. If that download fails, run `docker compose up web` to use the demo without the Docker voices.
+
+### Offline voice
+
+A local service speaks Kannada, Hindi and English; speech is generated on your machine and request text is not logged. A first sentence takes about 5 to 15 seconds. Without it, the browser's offline voice is used, and otherwise the text is shown.
+
+Voices are Meta [MMS-TTS](https://huggingface.co/facebook/mms-tts) in the [ONNX export](https://huggingface.co/willwade/mms-tts-multilingual-models-onnx), licensed **CC-BY-NC 4.0 (non-commercial use only)**; a commercial product needs different voices. Runtime: sherpa-onnx (Apache-2.0).
+
 ## What to click
 
 Five screens, with steps across the top:
 
 1. **Patient.** Pick a demo patient. Lakshmi Gowda (Kannada) is selected by default; Sunita Devi is Hindi and John Mathew is English. The OTP is shown as verified (simulated).
-2. **Consultation.** Click the large box labelled "Click here, hold your Wispr Flow key and speak", or click **Load English sample**, **Load ಕನ್ನಡ sample** or **Load हिन्दी sample**. All three hold the same consultation. Use **Show transcript in** to see it as Original, English, ಕನ್ನಡ or हिन्दी. Then click **Extract**.
+2. **Consultation.** Read the **Read this aloud** script (choose its language) into the box with Wispr Flow; "Heard so far" previews the medicines as text arrives. Or click the large box labelled "Click here, hold your Wispr Flow key and speak", or click **Load English sample**, **Load ಕನ್ನಡ sample** or **Load हिन्दी sample**. All three hold the same consultation. Use **Show transcript in** to see it as Original, English, ಕನ್ನಡ or हिन्दी. Then click **Extract**.
 3. **Review.** Cards show name, strength, tablets for morning, afternoon, evening and night, food timing and days. With any sample:
    - Green **Dolo** card.
    - Red **Azithral** card (heard "Azithrel"): check the name, then press **Confirm**.
    - Amber **Cetzine** card: press **Open** and check it. It has no Confirm button.
    - Cancelled **Pan** card: press **Confirm removal**.
    - Wait for the 20-second lock to end (it counts only while this screen is visible), then press **Approve**. A fingerprint animation plays (simulated; no real fingerprint is read).
-4. **Printout.** Two pages: English prescription for the pharmacy, and a summary in the selected patient's language. Click **Print** to use the browser's print dialog. Before approval the sheet says "Not approved".
+4. **Printout.** Two pages: an English prescription for the pharmacy, and a picture sheet for the patient (tablet shape, sun and moon times, food, days) in Kannada, Hindi or English, chosen with **Patient sheet language**. Click **Print** to use the browser's print dialog. Before approval the sheet says "Not approved".
 5. **Patient phone.** Three picture buttons in the patient's language. Accessible names (each starts with the visible word):
 
 | Button | Kannada | Hindi | English |
@@ -33,7 +45,7 @@ Five screens, with steps across the top:
 | Reminders | ನನ್ನ ನೆನಪೋಲೆಗಳು | मेरी याद दिलाने वाली बातें | My reminders |
 | Call (simulated) | ನನಗೆ ಫೋನ್ ಮಾಡಿ | मुझे फ़ोन करें | Call me |
 
-Text is read aloud only if the browser has an offline voice for that language (kn-IN, hi-IN or en-IN preferred). Otherwise the text is shown with "no offline <language> voice".
+**Demo clock** (for judges, beside the phone): press Morning, Afternoon, Evening or Night to jump to 3 minutes before that time, or type a time. One simulated minute passes each second. When a medicine is due, a reminder popup opens and speaks in the patient's language, with **Hear in English**.
 
 ## Languages and how to say a dose
 
@@ -75,8 +87,8 @@ Runs the extraction, lock and dose-reading checks on the sample data.
 | 5. Review and approve | Time lock; real fingerprint or Face ID (WebAuthn); audit log | Same lock and flags; approval is a simulated fingerprint animation |
 | 6. Learn | Doctor's corrections saved to their glossary (full build) | Not built; nothing is stored |
 | 7. Print and share | Two-sided sheet; pharmacy QR that expires | Two-sided print preview from templates; no QR |
-| 8. Remind | Scheduled notifications, voice calls and SMS; missed-dose call | Phone-shaped screen listing reminders from the sample |
-| 9. Ask | "What do I take now?" by app or phone; camera checks tablet strip | Button reads next dose aloud with browser voice; no camera check |
+| 8. Remind | Scheduled notifications, voice calls and SMS; missed-dose call | Phone-shaped screen, simulated clock and spoken reminder popup |
+| 9. Ask | "What do I take now?" by app or phone; camera checks tablet strip | Button reads the next dose aloud (offline Docker voice or browser voice); no camera check |
 | 10. Data and safety | Consent recorded; encrypted storage; audio deleted after approval | Not built; sample data only |
 
 ## How the agent orchestration was run
@@ -92,6 +104,6 @@ The `orchestration/` folder holds the agent briefs and outputs: `orchestrator.md
 - The lock and approval run in the browser, so they can be bypassed. The full build must enforce them on a server.
 - No speaker separation in the demo; speaker labels come from the sample text.
 - Next-dose reading ignores the end of a course.
-- Kannada and Hindi wording, and speech recognition of either language, have not been verified by native speakers.
+- Kannada and Hindi wording, voice pronunciation, and speech recognition of either language have not been verified by native speakers.
 - Printed and spoken text uses fixed templates, not translated medical advice.
 - Reminders, calls, OTP, biometric sign-off, glossary learning, QR codes and cloud or data protection measures are not part of this demo.
