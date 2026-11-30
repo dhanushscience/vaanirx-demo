@@ -10,8 +10,6 @@ from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-import sherpa_onnx
-
 MAX_CHARS = 600
 LANGS = ('en', 'kn', 'hi')
 
@@ -119,6 +117,8 @@ def load(lang):
     path = f'/models/{lang}'
     with open(f'{path}/tokens.txt', encoding='utf-8') as f:
         vocab = {line[0] for line in f if line.strip()} - {' '}
+    import sherpa_onnx  # imported here so the server still runs if the runtime was not installed
+
     config = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
         vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f'{path}/model.onnx', tokens=f'{path}/tokens.txt'),
         num_threads=4))
@@ -177,6 +177,8 @@ class Handler(BaseHTTPRequestHandler):
         text = query.get('text', [''])[0]
         if lang not in LANGS or not text.strip() or len(text) > MAX_CHARS:
             return self.reply(400, b'need lang=en|kn|hi and 1-600 characters of text')
+        if lang not in MODELS:
+            return self.reply(503, b'this voice is not installed')
         if not SLOTS.acquire(blocking=False):
             return self.reply(503, b'busy')
         try:
@@ -204,19 +206,27 @@ def check():
     assert len(HI) == 100
     for lang, text in (('en', 'Take Dolo 650 mg.'), ('hi', 'Dolo 650 mg लीजिए।'), ('kn', 'Dolo 650 mg ತಗೊಳ್ಳಿ.')):
         # Every brand and every number must be speakable.
+        if lang not in MODELS:
+            continue
         normalize(' '.join(LATIN) + ' 0 19 21 99 100 1000 99999 0.5 007', lang, MODELS[lang][1])
         assert len(synthesize(lang, text)) > 16000, lang
     for lang, text in (('kn', 'Ibuprofen ತಗೊಳ್ಳಿ'), ('hi', '5% लीजिए'), ('en', 'लीजिए'), ('en', '...')):
+        if lang not in MODELS:
+            continue
         try:
             normalize(text, lang, MODELS[lang][1])
         except Unspeakable:
             continue
         raise AssertionError((lang, text))
-    print('check ok')
+    print('check ok for', sorted(MODELS))
 
 
 if __name__ == '__main__':
-    MODELS.update({lang: load(lang) for lang in LANGS})
+    for lang in LANGS:
+        try:
+            MODELS[lang] = load(lang)
+        except Exception as error:
+            print(f'WARNING: voice {lang} unavailable: {type(error).__name__}', file=sys.stderr, flush=True)
     if '--check' in sys.argv:
         check()
     else:

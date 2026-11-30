@@ -16,7 +16,7 @@ docker compose up
 
 Then open http://localhost:3000. The demo is served on port 3000. No API keys or `.env` file are needed.
 
-**The first run takes several minutes**: it downloads about 350 MB of offline voice models. If that download fails, run `docker compose up web` to use the demo without the Docker voices.
+**The first run can take several minutes**: it downloads about 350 MB of offline voice models. If a download fails or takes longer than 4 minutes, the build carries on and the app starts without that voice. To retry later: `docker compose build --no-cache tts`, then `docker compose up`.
 
 ### Offline voice
 
