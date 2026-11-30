@@ -1,0 +1,626 @@
+'use strict';
+
+const NOT_APPROVED = 'Not approved';
+const MEDICINES = [
+  ['Dolo', '650 mg', 'long white tablet', 'लंबी सफ़ेद गोली'],
+  ['Crocin', '500 mg', 'round white tablet', 'गोल सफ़ेद गोली'],
+  ['Azithral', '500 mg', 'oval white tablet', 'अंडाकार सफ़ेद गोली'],
+  ['Pan', '40 mg', 'oval yellow tablet', 'अंडाकार पीली गोली'],
+  ['Cetzine', '10 mg', 'small white round tablet, like a button', 'बटन जैसी छोटी गोल सफ़ेद गोली', 'Cetanil'],
+  ['Glycomet', '500 mg', 'large round white tablet', 'बड़ी गोल सफ़ेद गोली'],
+  ['Amlong', '5 mg', 'small flat white tablet', 'छोटी चपटी सफ़ेद गोली'],
+  ['Telma', '40 mg', 'long white tablet with a middle line', 'बीच में लकीर वाली लंबी सफ़ेद गोली'],
+  ['Augmentin', '625 mg', 'large long white tablet', 'बड़ी लंबी सफ़ेद गोली'],
+  ['Cetanil', '10 mg', 'small round pink tablet', 'छोटी गोल गुलाबी गोली', 'Cetzine'],
+].map(([name, strength, en, hi, confusable]) => ({ name, strength, look: { en, hi }, confusable }));
+const PATIENTS = [
+  { name: 'सुनीता देवी', en: 'Sunita Devi', phone: '00000 00001', lang: 'Hindi' },
+  { name: 'रमेश कुमार', en: 'Ramesh Kumar', phone: '00000 00002', lang: 'Hindi' },
+];
+const SAMPLE = `Doctor: Namaste, what is the problem today?
+Patient: I have fever and cough. I took Crocin yesterday.
+Doctor: Dolo 650 mg 1-0-1 after food for 5 days.
+Doctor: Azithrel 500 mg 1-0-0 after food for 3 days.
+Doctor: Cetzine 10 mg 0-0-1 khane ke baad 3 days.
+Doctor: Pan 40 mg 1-0-0 before food for 5 days. No, not that one.
+Doctor: Drink warm water and rest.`;
+
+const BLOCK_FLAGS = ['near', 'unknown', 'strength-differs', 'conflict', 'unsupported', 'suffix', 'duplicate', 'restored', 'later'];
+const AMBER_FLAGS = ['lookalike', 'strength-list', 'food-missing', 'twice', 'speaker'];
+
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const toNumber = (word) => (NUMBERS.includes(word) ? NUMBERS.indexOf(word) : Number(word));
+const NUM = `(?:\\d+|${NUMBERS.slice(1).join('|')})`;
+const DIGIT = '([0-2]|zero|one|two)';
+const TRIPLE = new RegExp(`(?<![\\w.-])${DIGIT}(?:\\s*-\\s*|\\s+)${DIGIT}(?:\\s*-\\s*|\\s+)${DIGIT}(?![\\w-]|\\.\\d)`, 'g');
+const PHRASES = [
+  [/\btwice a day\b|\bdo baar\b/g, [1, 0, 1]],
+  [/\bthree times a day\b/g, [1, 1, 1]],
+  [/\bmorning\b/g, [1, 0, 0]],
+  [/\bat night\b/g, [0, 0, 1]],
+  [/\bonce a day\b|\bonce daily\b/g, null],
+];
+const UNSUPPORTED = /\bhalf\b|\bquarter\b|[½¼]|\d\s*\/\s*\d|\d(\s*-\s*\d){3,}|\b0\s*-\s*0\s*-\s*0\b|\bweekly\b|\bonce a week\b|\balternate day|\bevery\s+\w+\s+hours?\b|\bfour times\b|\bsos\b|\bif needed\b|\bwhen required\b|\bas needed\b|\b(if|when|unless|agar|double|in case)\b|\bsyrup\b|\bml\b|\d\s*ml\b/;
+const FOLLOW_UP = new RegExp(`\\b(come back|review|follow[ -]?up)\\b[^,\\d]*?\\b${NUM}\\s*(days?|din|weeks?)\\b`, 'g');
+const DURATION = new RegExp(`(?<![\\w.])(${NUM})\\s*-?\\s*(days?|din|weeks?)\\b`, 'g');
+const BIG = 'eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|sau|pachaas|hazaar';
+const WORD = `(?:${BIG}|${NUMBERS.join('|')})`;
+// Compound or alternative durations ("twenty one days", "five or seven days") are never read as one number.
+const BAD_DURATION = new RegExp(`\\b(?:(?:${BIG})(?:[\\s-]+(?:and\\s+)?${WORD})*|(?:\\d+|${WORD})(?:\\s*-\\s*|\\s+(?:or|to)\\s+)(?:\\d+|${WORD})|${WORD}\\s+(?:\\d+|${WORD}))\\s*-?\\s*(?:days?|din|weeks?)\\b`, 'g');
+const BIG_NUMBER = new RegExp(`\\b(?:${BIG})\\b`);
+const SPARE_NUMBER = new RegExp(`\\b(?:${WORD})\\b`);
+const LEADING_NUMBER = new RegExp(`^[\\s,:-]*(?:${WORD})\\b`);
+const PREFIX_NUMBER = new RegExp(`\\b(?:${BIG}|${NUMBERS.filter((n) => n !== 'one').join('|')})\\b`);
+const ONE_TABLET = /\bone\s+(?:tablet|tab|goli|capsule|cap)\b/g;
+// The demo supports exactly one tablet per dose.
+const TABLET_COUNT = /(?<![\d.])\b(?:two|three|four|five|six|seven|eight|nine|ten|half|do|teen|char|aadhi|[02-9]|1\d|\d*\.\d+)\s*-?\s*(?:tablets?|tabs?|goli(?:yan)?|capsules?|caps?|pills?)\b/;
+const TIME_OF_DAY = /\b(?:morning|afternoon|evening|night|nights|noon|midnight|tonight|bedtime|breakfast|lunch|dinner|subah|dopahar|shaam|raat)\b/;
+// A later sentence with no medicine that takes back (CANCELS) or changes (CHANGES) what was said before.
+const CANCELS = /\b(?:stop\w*|cancel\w*|discontinu\w*|not that|never ?mind|not needed|no need|leave (?:that|it)|band karo|mat lo)\b|^\W*(?:no|don'?t)\b(?!.*\b(?:food|water|drink|eat|oil)\b)/;
+const CHANGES = /\b(?:actually|wait|sorry|instead|make it|change|correction|only|if|when|unless|agar|sos|as needed|before food|after food|khane|not|no|don'?t|never|nahi|mat|avoid|allerg\w*|leave|skip|forget|hold|remove|scratch|twice|thrice|double|enough|wrong|hang on|in case)\b|^\W*(?:(?:take|make|give)\s+(?:it\s+|that\s+)?)?(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\b/;
+const TAKES_BACK = /\b(?:not that|no,|actually|wait|sorry|instead|(?:stop|cancel|leave) (?:that|it|this|both|all)|never ?mind|change|replace|switch)/;
+const AFTER = /\bafter food\b|\bkhane ke baad\b/g;
+const BEFORE = /\bbefore food\b|\bkhane se pehle\b/g;
+const NEGATED_FOOD = /\b(not|no|don'?t|never|nahi|mat)\b[^,]{0,12}?(after food|before food|khane)|(after food|khane ke baad|before food|khane se pehle)\s+(nahi|mat)\b/;
+const CANCEL = /\b(stop\w*|cancel\w*|discontinu\w*|don'?t|do not|not|no|never|avoid|allergic|band karo|mat lo|nahi)\b/;
+const STOPWORDS = new Set(('after before for of daily once twice at in khane take give the a an and then also it is this that one two three '
+  + 'four five six seven eight nine ten zero food days day din week weeks tab tablet tablets cap capsule syrup inj ke baad se pehle '
+  + 'do baar times morning afternoon evening night along only mg mcg g ml with to be').split(' '));
+
+const normalise = (text) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/[–—]/g, '-');
+const findMedicine = (name) => MEDICINES.find((m) => m.name.toLowerCase() === name.toLowerCase());
+
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+function matchName(word) {
+  const exact = findMedicine(word);
+  if (exact) return { med: exact, near: false };
+  const scored = MEDICINES.filter((m) => m.name.length >= 4)
+    .map((med) => ({ med, near: true, d: distance(word.toLowerCase(), med.name.toLowerCase()) }))
+    .filter((c) => c.d <= (c.med.name.length >= 7 ? 2 : 1))
+    .sort((x, y) => x.d - y.d);
+  return scored[0] || null;
+}
+
+function mentions(sentence) {
+  const found = [];
+  for (const m of sentence.matchAll(/[A-Za-z]+/g)) {
+    const match = STOPWORDS.has(m[0].toLowerCase()) ? null : matchName(m[0]);
+    if (match) found.push({ ...match, word: m[0], start: m.index });
+  }
+  for (const m of sentence.matchAll(/\b(?:tab|tablet|cap|capsule|syrup|inj)\b\.?\s+([A-Za-z]+)/gi)) {
+    const start = m.index + m[0].length - m[1].length;
+    if (!STOPWORDS.has(m[1].toLowerCase()) && !found.some((f) => f.start === start)) {
+      found.push({ med: null, word: m[1], start });
+    }
+  }
+  return found.sort((x, y) => x.start - y.start);
+}
+
+// Parses one medicine's segment; anything not understood becomes a flag, never a guess.
+function parseSegment(segment, mention, prefix) {
+  const flags = new Set();
+  const med = mention.med;
+  let text = normalise(segment).replace(FOLLOW_UP, ' ');
+  const before = normalise(prefix).replace(FOLLOW_UP, ' ');
+  if (UNSUPPORTED.test(text) || UNSUPPORTED.test(before) || /\d/.test(before)) flags.add('unsupported');
+
+  let heard = mention.word;
+  if (mention.word) {
+    text = text.slice(mention.word.length);
+    const suffix = med && text.match(/^[\s-]*(h|am|m|plus|d)\b/);
+    if (suffix) {
+      flags.add('suffix');
+      heard += ` ${suffix[1].toUpperCase()}`;
+      text = text.slice(suffix[0].length);
+    }
+  }
+
+  const doses = [];
+  text = text.replace(TRIPLE, (_, ...parts) => {
+    const slots = parts.slice(0, 3).map(toNumber);
+    if (slots.some(Boolean)) doses.push(slots);
+    else flags.add('unsupported');
+    return ' ';
+  });
+  for (const [pattern, slots] of PHRASES) {
+    text = text.replace(pattern, () => {
+      if (slots) doses.push(slots);
+      if (slots && pattern === PHRASES[0][0]) flags.add('twice');
+      return ' ';
+    });
+  }
+
+  const hasAfter = text.search(AFTER) >= 0;
+  const hasBefore = text.search(BEFORE) >= 0;
+  let food = hasAfter ? 'after' : hasBefore ? 'before' : null;
+  if ((hasAfter && hasBefore) || NEGATED_FOOD.test(text)) {
+    food = null;
+    flags.add('conflict');
+  } else if (!food) flags.add('food-missing');
+  text = text.replace(AFTER, ' ').replace(BEFORE, ' ');
+
+  // Any time-of-day word the dose pattern did not consume means the schedule was not fully read.
+  if (TIME_OF_DAY.test(text) || TIME_OF_DAY.test(before)) flags.add('unsupported');
+
+  const durations = [];
+  let badDuration = false;
+  text = text.replace(BAD_DURATION, () => {
+    badDuration = true;
+    flags.add('unsupported');
+    return ' ';
+  });
+  text = text.replace(DURATION, (_, n, unit) => {
+    durations.push(toNumber(n) * (unit.startsWith('week') ? 7 : 1));
+    return ' ';
+  });
+
+  let strength = '';
+  const strengths = [];
+  const readStrength = (_, value, unit) => {
+    strengths.push({ value: Number(value), unit });
+    return ' ';
+  };
+  text = text.replace(/^[\s,:-]*(\d+(?:\.\d+)?)(?![\d.]*\d)\s*(mcg\b|mg\b|g\b)?/, readStrength);
+  text = text.replace(/(?<![\d.])(\d+(?:\.\d+)?)\s*(mcg|mg|g)\b/g, readStrength);
+  const spare = text.replace(ONE_TABLET, ' ');
+  const wordStrength = BIG_NUMBER.test(spare) || LEADING_NUMBER.test(spare);
+  if (wordStrength || SPARE_NUMBER.test(spare) || PREFIX_NUMBER.test(before)) flags.add('unsupported');
+  const listed = med ? med.strength.split(' ') : null;
+  if (wordStrength) {
+    strength = ''; // never replace a spoken strength with the listed one
+  } else if (strengths.length) {
+    const { value, unit } = strengths[0];
+    const shownUnit = unit || (listed ? listed[1] : '');
+    strength = `${value} ${shownUnit}`.trim();
+    if (listed && (value !== Number(listed[0]) || shownUnit !== listed[1])) flags.add('strength-differs');
+    if (strengths.some((s) => s.value !== value || (s.unit || shownUnit) !== shownUnit)) flags.add('conflict');
+  } else if (med) {
+    strength = med.strength;
+    flags.add('strength-list');
+  }
+
+  if (/\d/.test(text)) flags.add('unsupported');
+  const differentDose = new Set(doses.map(String)).size > 1;
+  const differentDays = new Set(durations).size > 1;
+  if (differentDose || differentDays || /\b(sorry|instead|make it)\b/.test(text)) flags.add('conflict');
+  let days = durations.length && !differentDays && !badDuration ? durations[0] : null;
+  if (days !== null && (days < 1 || days > 365)) {
+    days = null;
+    flags.add('unsupported');
+  }
+  const unclear = flags.has('unsupported') || differentDose || differentDays
+    || new Set(strengths.map((s) => s.value)).size > 1 || /\b(sorry|instead|make it)\b/.test(text);
+  const slots = !unclear && doses.length ? doses[0] : null;
+
+  if (!med) flags.add('unknown');
+  if (med && mention.near) flags.add('near');
+  if (med && !mention.near && med.confusable) flags.add('lookalike');
+  return { heard, name: med ? med.name : mention.word || 'unknown', strength, slots, food, days, flags: [...flags] };
+}
+
+// Marks earlier cards when a later sentence takes them back or changes them.
+function amend(items, sentence, lower) {
+  const flag = CANCELS.test(lower) ? 'cancelled' : 'later';
+  for (const item of /\b(?:both|all|everything)\b/.test(lower) ? items : items.slice(-1)) {
+    if (!item.flags.includes(flag)) item.flags.push(flag);
+    item.source += ` ${sentence}`;
+  }
+}
+
+function extract(text) {
+  const items = [];
+  const unparsed = [];
+  const parts = String(text).split(/\b(doctor|patient)\s*:/i);
+  const chunks = [{ text: parts[0], speaker: true }];
+  for (let i = 1; i < parts.length; i += 2) {
+    if (parts[i].toLowerCase() === 'doctor') chunks.push({ text: parts[i + 1], speaker: false });
+  }
+  for (const chunk of chunks) {
+    const sentences = chunk.text
+      .replace(/[;!?।]|(?<!\b(?:tab|cap|inj))\.(?!\d)|(?<!\d|\btab|\bcap|\binj)\./gi, '$&\n')
+      .split('\n').map((s) => s.trim()).filter(Boolean);
+    for (const sentence of sentences) {
+      const lower = normalise(sentence);
+      let found = mentions(sentence);
+      if (!found.length) {
+        const followUp = /\b(?:come back|review|follow[ -]?up)\b/.test(lower);
+        if (items.length && (CANCELS.test(lower) || (!followUp && [CHANGES, TABLET_COUNT, TIME_OF_DAY].some((p) => p.test(lower))))) {
+          amend(items, sentence, lower);
+          continue;
+        }
+        const dosed = [TRIPLE, ...PHRASES.map((p) => p[0])].some((p) => lower.search(p) >= 0) || /\d(-\d){2,}/.test(lower);
+        if (!dosed) {
+          if (/\d|\b(take|also|tab|tablets?|cap|capsules?|syrup)\b/.test(lower) || SPARE_NUMBER.test(lower)) unparsed.push(sentence);
+          continue;
+        }
+        const word = (sentence.match(/[A-Za-z]+/g) || []).find((w) => !STOPWORDS.has(w.toLowerCase()));
+        found = [{ med: null, word: word || '', start: 0 }];
+      }
+      const lead = normalise(sentence.slice(0, found[0].start));
+      if (TAKES_BACK.test(lead)) amend(items, sentence, lead);
+      const rest = lower.replace(AFTER, ' ').replace(BEFORE, ' ');
+      const cancelled = CANCEL.test(rest) || NEGATED_FOOD.test(lower);
+      found.forEach((mention, i) => {
+        // A medicine-less dose sentence is parsed whole; its first word may not be at position 0.
+        const wholeSentence = !mention.med && mention.start === 0 && !lower.startsWith(mention.word.toLowerCase());
+        const segment = sentence.slice(mention.start, found[i + 1]?.start);
+        const parsed = parseSegment(segment, wholeSentence ? { med: null, word: '' } : mention,
+          i === 0 ? sentence.slice(0, mention.start) : '');
+        if (wholeSentence) parsed.name = parsed.heard = mention.word || 'unknown';
+        if (TABLET_COUNT.test(lower)) {
+          parsed.slots = null;
+          if (!parsed.flags.includes('unsupported')) parsed.flags.push('unsupported');
+        }
+        if (chunk.speaker) parsed.flags.push('speaker');
+        if (cancelled) parsed.flags.push('cancelled');
+        items.push({ id: items.length + 1, ...parsed, source: sentence, opened: false, confirmed: false, removed: false });
+      });
+    }
+  }
+  for (const item of items) {
+    if (items.filter((o) => o.name.toLowerCase() === item.name.toLowerCase()).length > 1) item.flags.push('duplicate');
+  }
+  return { items, unparsed };
+}
+
+function state(item) {
+  if (item.flags.includes('cancelled')) return 'cancelled';
+  const missing = !item.name || !item.strength || !item.slots || item.days === null;
+  if (missing || (!item.confirmed && item.flags.some((f) => BLOCK_FLAGS.includes(f)))) return 'block';
+  return !item.confirmed && item.flags.some((f) => AMBER_FLAGS.includes(f)) ? 'amber' : 'ok';
+}
+
+const lockSeconds = (cards) => Math.max(20, 5 * cards);
+
+function blockers(items, elapsed) {
+  const live = items.filter((i) => !i.removed);
+  const count = (test) => live.filter(test).length;
+  const fix = count((i) => state(i) === 'block');
+  const open = count((i) => state(i) !== 'cancelled' && !i.opened && i.flags.some((f) => AMBER_FLAGS.includes(f)));
+  const cancelled = count((i) => state(i) === 'cancelled');
+  const wait = lockSeconds(items.length) - elapsed;
+  const out = [];
+  if (fix) out.push(`${fix} to fix`);
+  if (open) out.push(`${open} to open`);
+  if (cancelled) out.push(`${cancelled} cancelled to resolve`);
+  if (!count((i) => state(i) !== 'cancelled')) out.push('no medicine to approve');
+  if (wait > 0) out.push(`${wait} s`);
+  return out;
+}
+
+// shortcut: no dates or course end; add scheduler in full build
+function nextDose(items, hour) {
+  const due = (slot) => items.filter((i) => i.slots && i.slots[slot] > 0);
+  const all = [8, 14, 20].map((at, slot) => ({ at, slot, items: due(slot) })).filter((s) => s.items.length);
+  const today = all.find((s) => s.at > hour);
+  const pick = today || all[0];
+  return pick ? { slot: pick.slot, tomorrow: !today, items: pick.items } : null;
+}
+
+const SLOT_HI = ['सुबह', 'दोपहर', 'रात'];
+const FOOD_HI = { after: 'खाने के बाद', before: 'खाने से पहले' };
+const lookHi = (name) => findMedicine(name)?.look.hi || 'पहचान के लिए डॉक्टर या दवा दुकानदार से पूछें';
+const doseHi = (item, slot) => [`${item.name} ${item.strength}`, `${item.slots[slot]} गोली`, lookHi(item.name), FOOD_HI[item.food]]
+  .filter(Boolean).join(', ');
+const reminderLines = (items) => SLOT_HI.flatMap((label, slot) => items.filter((i) => i.slots[slot] > 0)
+  .map((i) => `${label}: ${doseHi(i, slot)}, ${i.days} दिन`));
+
+function spokenDose(next) {
+  if (!next) return 'कोई दवा नहीं है। डॉक्टर से पूछें।';
+  const lines = next.items.map((i) => `${doseHi(i, next.slot)}।`).join(' ');
+  return `अगली खुराक ${next.tomorrow ? 'कल ' : ''}${SLOT_HI[next.slot]} को: ${lines} पत्ते पर नाम जाँचें।`;
+}
+
+function init() {
+  const $ = (selector) => document.querySelector(selector);
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const button = (label, onclick, className = '') => el('button', { type: 'button', textContent: label, onclick, className });
+  const app = { screen: 1, patient: 0, items: [], unparsed: [], elapsed: 0, approved: null, pending: null };
+  const STATE_WORDS = { block: 'Needs fixing', amber: 'Check', cancelled: 'Cancelled', ok: 'OK' };
+  const ORDER = ['block', 'amber', 'cancelled', 'ok'];
+  const REASONS = {
+    near: (i) => `Name not exact: heard ${i.heard}, did you mean ${i.name} ${findMedicine(i.name)?.strength || ''}?`,
+    unknown: () => 'Not in the sample medicine list. Check the name.',
+    'strength-differs': (i) => `Spoken strength differs from the list (${findMedicine(i.name)?.strength || 'see list'}).`,
+    conflict: () => 'Conflicting or negated instructions in this sentence.',
+    unsupported: () => 'Dose or instruction this demo cannot read. Check the sentence.',
+    suffix: (i) => `Heard "${i.heard}": this may be a different combination medicine.`,
+    duplicate: () => 'The same medicine appears more than once.',
+    restored: () => 'Restored after being cancelled. Check it.',
+    lookalike: (i) => {
+      const other = findMedicine(i.name)?.confusable;
+      return other ? `Looks or sounds like ${other}. Check the name.` : 'The heard name had a lookalike. Check the name.';
+    },
+    later: () => 'A later sentence changes or adds a condition to this. Read the full quote.',
+    'strength-list': () => 'Strength not spoken; taken from the sample list.',
+    'food-missing': () => 'Food timing not stated.',
+    twice: () => '"Twice a day" read as morning and night.',
+    speaker: () => 'No speaker label; assumed to be the doctor.',
+    cancelled: () => 'The doctor appears to have cancelled or negated this.',
+  };
+  const doseWords = (slots) => ['morning', 'afternoon', 'night'].map((w, i) => `${w} ${slots[i]}`).join(', ');
+  const say = (message) => { $('#status').textContent = message; };
+
+  function show(screen) {
+    app.screen = screen;
+    for (let n = 1; n <= 5; n++) {
+      $(`#s${n}`).hidden = n !== screen;
+      $(`#tab${n}`).setAttribute('aria-current', n === screen ? 'step' : 'false');
+    }
+  }
+
+  // Cancels anything that depends on the draft being unchanged.
+  function revoke() {
+    clearTimeout(app.pending);
+    app.pending = null;
+    app.approved = null;
+    window.speechSynthesis?.cancel();
+    document.body.classList.remove('approved');
+    $('#finger').hidden = true;
+    renderOutputs();
+  }
+
+  function reset() {
+    Object.assign(app, { items: [], unparsed: [], elapsed: 0 });
+    revoke();
+    renderReview();
+  }
+
+  function beforeChange() {
+    const wasApproved = Boolean(app.approved);
+    revoke();
+    if (wasApproved) {
+      app.elapsed = 0;
+      app.items.forEach((i) => Object.assign(i, { opened: false, confirmed: false }));
+      say('Approval removed because a card changed. Review again.');
+    }
+    return wasApproved;
+  }
+
+  function edit(item, field, input) {
+    const redraw = beforeChange();
+    const raw = input.value.trim();
+    item.draft = { ...item.draft, [field]: input.value };
+    item.confirmed = false;
+    item.opened = true;
+    if (field === 'name') item.name = raw.toLowerCase() === 'unknown' ? '' : raw;
+    if (field === 'strength') item.strength = /^\d+(\.\d+)?\s*(mg|mcg|g)$/i.test(raw) ? raw : '';
+    if (field === 'slots') {
+      const m = raw.match(/^([0-2])\s*-\s*([0-2])\s*-\s*([0-2])$/);
+      item.slots = m && raw.match(/[12]/) ? m.slice(1).map(Number) : null;
+    }
+    if (field === 'food') item.food = raw || null;
+    if (field === 'days') item.days = /^\d+$/.test(raw) && raw >= 1 && raw <= 365 ? Number(raw) : null;
+    if (redraw) {
+      renderReview();
+      document.getElementById(input.id)?.focus();
+      return;
+    }
+    const card = input.closest('.card');
+    card.className = `card ${state(item)}`;
+    card.querySelector('.badge').textContent = STATE_WORDS[state(item)];
+    card.querySelector('h3').replaceChildren(...heading(item));
+    card.querySelector('.summary').textContent = summary(item);
+    card.querySelector('ul').replaceChildren(...reasons(item));
+    updateLock();
+  }
+
+  function act(item, change) {
+    beforeChange();
+    change();
+    renderReview();
+    document.getElementById(`card${item.id}`)?.focus();
+  }
+
+  function field(item, key, label, value, props = {}) {
+    const id = `f${item.id}-${key}`;
+    const input = el(key === 'food' ? 'select' : 'input', { id, ...props });
+    if (key === 'food') {
+      for (const [v, t] of [['', 'Not stated'], ['after', 'After food'], ['before', 'Before food']]) {
+        input.append(el('option', { value: v, textContent: t }));
+      }
+    }
+    input.value = item.draft?.[key] ?? value ?? '';
+    input.addEventListener('input', () => edit(item, key, input));
+    return el('label', { htmlFor: id }, label, input);
+  }
+
+  const heading = (item) => [item.name || 'Name missing', ' ', el('strong', { textContent: item.strength || 'Strength not stated' })];
+  const summary = (item) => {
+    const dose = item.slots ? `${item.slots.join('-')} (${doseWords(item.slots)})` : 'Not stated';
+    const food = item.food ? `${item.food} food` : 'Not stated';
+    return `Dose: ${dose}. Food: ${food}. Days: ${item.days ?? 'Not stated'}.`;
+  };
+  const reasons = (item) => item.flags.map((f) => el('li', { textContent: REASONS[f](item) }));
+
+  function renderCard(item) {
+    const status = state(item);
+    const card = el('article', { id: `card${item.id}`, tabIndex: -1, className: `card ${item.removed ? 'removed' : status}` });
+    card.append(el('p', { className: 'badge', textContent: item.removed ? 'Removed' : STATE_WORDS[status] }),
+      el('h3', {}, ...heading(item)));
+    if (item.removed) return card;
+    card.append(el('p', { className: 'summary', textContent: summary(item) }),
+      el('ul', {}, ...reasons(item)),
+      el('blockquote', { textContent: item.source }));
+    const actions = el('div', { className: 'actions' });
+    if (status === 'cancelled') {
+      actions.append(
+        button('Confirm removal', () => act(item, () => { item.removed = true; })),
+        button('Restore', () => act(item, () => {
+          item.flags = [...item.flags.filter((f) => f !== 'cancelled'), 'restored'];
+          item.confirmed = false;
+        })),
+      );
+    } else {
+      const needsConfirm = status === 'block' || item.flags.some((f) => BLOCK_FLAGS.includes(f));
+      if (status === 'block' || item.opened) {
+        card.append(el('div', { className: 'fields' },
+          field(item, 'name', 'Name', item.name, { type: 'text', autocomplete: 'off' }),
+          field(item, 'strength', 'Strength (e.g. 500 mg)', item.strength, { type: 'text', autocomplete: 'off' }),
+          field(item, 'slots', 'Dose M-A-N (each 0-2)', item.slots?.join('-'), { type: 'text', autocomplete: 'off' }),
+          field(item, 'food', 'Food', item.food),
+          field(item, 'days', 'Days (1-365)', item.days, { type: 'number', min: 1, max: 365 })));
+        card.querySelector('input').setAttribute('list', 'medicines');
+      } else {
+        // Opening is not a change, so it does not revoke an approval.
+        actions.append(button(status === 'amber' ? 'Open' : 'Open to edit', () => {
+          item.opened = true;
+          renderReview();
+          document.getElementById(`card${item.id}`)?.focus();
+        }));
+      }
+      if (needsConfirm) {
+        actions.append(
+          button('Confirm', () => {
+            if (!item.name || item.name === 'unknown' || !item.strength || !item.slots || item.days === null) {
+              say('Cannot confirm: fill name, strength with unit, dose and days with valid values.');
+              return;
+            }
+            act(item, () => Object.assign(item, { confirmed: true, opened: true }));
+            say(`${item.name} confirmed.`);
+          }, 'primary'),
+          button('Remove', () => act(item, () => { item.removed = true; })),
+        );
+      }
+    }
+    card.append(actions);
+    return card;
+  }
+
+  function renderReview() {
+    const rank = (i) => (i.removed ? ORDER.length : ORDER.indexOf(state(i)));
+    $('#count').textContent = app.items.length ? `${app.items.length} cards` : 'No cards yet. Add a consultation and press Extract.';
+    $('#cards').replaceChildren(...[...app.items].sort((a, b) => rank(a) - rank(b)).map(renderCard));
+    $('#unparsed').hidden = !app.unparsed.length;
+    $('#unparsed ul').replaceChildren(...app.unparsed.map((line) => el('li', { textContent: line })));
+    updateLock();
+  }
+
+  function updateLock() {
+    const why = blockers(app.items, app.elapsed);
+    const approve = $('#approve');
+    approve.disabled = Boolean(why.length || app.pending || app.approved);
+    approve.textContent = app.approved ? 'Approved (simulated)' : why.length ? `Locked: ${why.join(', ')}` : 'Approve';
+  }
+
+  function approve() {
+    if (app.pending || app.approved || blockers(app.items, app.elapsed).length) return;
+    $('#finger').hidden = false;
+    app.pending = setTimeout(() => {
+      app.pending = null;
+      $('#finger').hidden = true;
+      if (blockers(app.items, app.elapsed).length) return updateLock();
+      app.approved = structuredClone({ patient: PATIENTS[app.patient], items: app.items.filter((i) => !i.removed) });
+      document.body.classList.add('approved');
+      renderOutputs();
+      updateLock();
+      show(4);
+      say('Approved (simulated). Printout and patient phone are ready.');
+    }, 1800);
+    updateLock();
+  }
+
+  function sheet({ patient, items }) {
+    const row = (tag, cells) => el('tr', {}, ...cells.map((c) => el(tag, { textContent: c })));
+    const front = el('div', { className: 'page' },
+      el('h3', { textContent: `Prescription for ${patient.en}` }),
+      el('table', {},
+        el('thead', {}, row('th', ['Medicine', 'Strength', 'Dose', 'Food', 'Days'])),
+        el('tbody', {}, ...items.map((i) => row('td', [i.name, i.strength, `${i.slots.join('-')} (${doseWords(i.slots)})`,
+          i.food ? `${i.food} food` : '', String(i.days)])))),
+      el('p', { textContent: 'Simulated approval (demo)' }));
+    const back = el('div', { className: 'page back', lang: 'hi' },
+      el('h3', { textContent: `${patient.name} के लिए दवा` }),
+      el('ul', {}, ...reminderLines(items).map((line) => el('li', { textContent: line }))),
+      el('p', { textContent: 'पत्ते पर दवा का नाम ज़रूर जाँचें। सवाल हो तो डॉक्टर से पूछें।' }));
+    return [front, back];
+  }
+
+  function speak(text) {
+    const synth = window.speechSynthesis;
+    synth?.cancel();
+    $('#spoken').textContent = text;
+    const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('hi') && v.localService === true);
+    $('#voice').textContent = voice ? '' : 'no offline Hindi voice';
+    if (!voice) return;
+    synth.speak(Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang }));
+  }
+
+  function renderOutputs() {
+    const done = app.approved;
+    $('#sheet').replaceChildren(...(done ? sheet(done) : [el('p', { className: 'empty', textContent: NOT_APPROVED })]));
+    $('#print').hidden = !done;
+    if (!done) {
+      $('#phone').replaceChildren(el('p', { className: 'empty', textContent: NOT_APPROVED }));
+      return;
+    }
+    $('#phone').replaceChildren(el('div', { className: 'handset', lang: 'hi' },
+      el('h3', { textContent: done.patient.name }),
+      el('p', { textContent: done.patient.phone }),
+      button('अभी कौन सी दवा लूँ?', () => speak(spokenDose(nextDose(done.items, new Date().getHours()))), 'primary'),
+      button('मेरी याद दिलाने वाली बातें', () => speak(reminderLines(done.items).join('।\n')), 'primary'),
+      button('मुझे फ़ोन करें', () => speak('फ़ोन आएगा। (simulated / नकली कॉल)'), 'primary'),
+      el('p', { id: 'spoken', ariaLive: 'polite' }),
+      el('p', { id: 'voice', lang: 'en' })));
+  }
+
+  PATIENTS.forEach((patient, index) => {
+    const radio = el('input', { type: 'radio', name: 'patient', checked: index === 0 });
+    radio.addEventListener('change', () => {
+      app.patient = index;
+      $('#transcript').value = '';
+      reset();
+      say(`Patient changed to ${patient.en}. Consultation cleared.`);
+    });
+    $('#patients').append(el('label', { className: 'choice' }, radio,
+      el('span', { textContent: `${patient.name} (${patient.en}), ${patient.phone}, ${patient.lang}` })));
+  });
+  $('#medicines').append(...MEDICINES.map((m) => el('option', { value: m.name })));
+  for (let n = 1; n <= 5; n++) $(`#tab${n}`).addEventListener('click', () => show(n));
+  $('#next').addEventListener('click', () => show(2));
+  $('#transcript').addEventListener('input', reset);
+  $('#sample').addEventListener('click', () => {
+    reset();
+    $('#transcript').value = SAMPLE;
+    say('Sample consultation loaded.');
+  });
+  $('#extract').addEventListener('click', () => {
+    reset();
+    Object.assign(app, extract($('#transcript').value));
+    renderReview();
+    show(3);
+    say(`${app.items.length} cards extracted.`);
+  });
+  $('#approve').addEventListener('click', approve);
+  $('#print').addEventListener('click', () => window.print());
+  window.speechSynthesis?.getVoices(); // starts async voice loading; speak() re-reads the list
+  setInterval(() => {
+    if (app.screen !== 3 || document.hidden || !app.items.length || app.approved) return;
+    app.elapsed += 1;
+    updateLock();
+  }, 1000);
+  // Browsers may restore typed text on reload; nothing is meant to survive it.
+  $('#transcript').value = '';
+  reset();
+  show(1);
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { MEDICINES, PATIENTS, SAMPLE, extract, state, lockSeconds, blockers, nextDose, spokenDose };
+}
+if (typeof document !== 'undefined') init();
