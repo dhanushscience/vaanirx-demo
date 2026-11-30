@@ -18,11 +18,11 @@
 
 ## 3. Solution
 
-- Speak. In the demo: Typed or Wispr Flow: EN, KN, HI. Full build: Live transcription
-- Draft. In the demo: Simple rules. Full build: LLM extraction
-- Review. In the demo: Review lock; approval simulated. Full build: Biometric sign-off
-- Print. In the demo: Pictorial two-sided sheet. Full build: Pharmacy QR
-- Remind. In the demo: Simulated clock, offline Docker voice. Full build: App and phone calls
+- 1. In the demo, Speak: English, Kannada, Hindi dosing; read-aloud script, live preview (screenshot)
+- 2. In the demo, Review: Evening slot, 20 s lock; unsure doses blocked, not guessed (screenshot)
+- 3. In the demo, Print: Picture sheet in three languages, plus English pharmacy page (screenshot)
+- 4. In the demo, Remind: Three-button phone; demo clock, spoken popup, Hear in English (screenshot)
+- Full build: live transcription, LLM, biometrics, pharmacy QR, phone calls
 
 ## 4. Who it is for
 
@@ -35,7 +35,7 @@
 
 - AI never decides. The doctor does.
 - Draft
-- Minimum review time
+- Review lock: 20 s or more
 - Flags opened, blocks fixed
 - Signature (simulated)
 - All three
@@ -50,8 +50,8 @@
 - Full build: Text to speech, behind a swappable adapter; fallback: Device voices
 - Full build: Telephony, behind a swappable adapter; fallback: SMS and printout
 - Full build: Biometrics, behind a swappable adapter; fallback: Logged PIN
-- In the demo: no keys, simple rules, offline Docker voice
-- Voice models: non-commercial licence
+- In the demo: offline Kannada, Hindi, English voices in Docker, no keys
+- Non-commercial licence; no native-speaker check yet. First run: about 350 MB
 
 ## 7. Launch plan
 
@@ -82,3 +82,4 @@
 - One rework; 2 still below bar, orchestrator ruled
 - Safety reviews: bugs found and fixed
 - Ran in parallel; outputs in repo
+- Repo: github.com/dhanushscience/vaanirx-demo

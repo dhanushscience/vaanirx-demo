@@ -47,16 +47,16 @@ Many patients cannot read the English drug names on their prescription, so they 
 | R19 | Medicine check by camera or by description | C12 | full build | Not testable |
 | R20 | No diagnosis, medicine suggestion or dose change | C13 | done in demo (the demo only reads back what was said and approved) | Review code paths and patient screen |
 | R21 | Link visit by phone number and spoken OTP, or patient ID (ABHA later) | C14 | simulated (pre-filled patient, OTP shown as verified) | Patient screen |
-| R22 | Starts with one command, with no keys or `.env` | none | done in demo, verify (first build needs a network to download voice models) | Fresh clone, `docker compose up`, open `http://localhost:3000` |
+| R22 | Starts with one command, with no keys or `.env` | none | done in demo (fresh checkout checked; first build needs a network) | Fresh clone, `docker compose up`, open `http://localhost:3000` |
 | R23 | Consent record, encrypted storage, audio deletion, DPDP compliance | none | full build | Not testable |
 
 ## Submission checklist
 
 | Item | Status |
 | --- | --- |
-| Repo is public | pending (no git remote configured in this worktree) |
-| `docker compose up` on a fresh clone shows the demo at `http://localhost:3000`, not the nginx welcome page | verify |
-| Works with no `.env` and no keys | verify |
+| Repo is public | done |
+| `docker compose up` on a fresh clone shows the demo at `http://localhost:3000`, not the nginx welcome page | done (checked from a fresh checkout) |
+| Works with no `.env` and no keys | done (checked from a fresh checkout) |
 | 300+ lines of own code | done (`public/app.js` alone is over 1000 non-blank lines) |
 | YouTube video, public or unlisted, 3 minutes or less | pending |
 | Pitch deck PDF, key points as text | done (`deck.pdf`, 8 pages; editable `deck.pptx`) |
