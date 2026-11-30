@@ -58,7 +58,7 @@ Many patients cannot read the English drug names on their prescription, so they 
 | `docker compose up` on a fresh clone shows the demo at `http://localhost:3000`, not the nginx welcome page | done (checked from a fresh checkout) |
 | Works with no `.env` and no keys | done (checked from a fresh checkout) |
 | 300+ lines of own code | done (`public/app.js` alone is over 1000 non-blank lines) |
-| YouTube video, public or unlisted, 3 minutes or less | pending |
+| YouTube video, public or unlisted, 3 minutes or less | video rendered (2:29, video-out/); YouTube upload pending |
 | Pitch deck PDF, key points as text | done (`deck.pdf`, 8 pages; editable `deck.pptx`) |
 | Optional live link from `public/` on a static host | pending (static hosting has no offline voice service; verify the browser-voice fallback) |
 | Submit repo link, video link and `deck.pdf` before 11:59 pm IST, 30 Nov 2026 | pending |

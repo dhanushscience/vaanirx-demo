@@ -1,0 +1,22 @@
+Title: VaaniRx demo - the doctor's words, remembered
+
+Description:
+VaaniRx is a voice-first consultation assistant idea for small clinics in India. The doctor speaks in English, Kannada or Hindi, checks every medicine, approves, and the patient gets a printout and picture-based reminders in their language.
+
+This is a DEMO with sample data only. Not clinically validated. Not for patient use. Biometric approval, OTP, calls and reminders are simulated. Dictation typing is simulated in this recording. The 20-second approval lock is shown time-compressed. Kannada and Hindi audio is offline text-to-speech and has not been verified by native speakers.
+
+Run it: docker compose up, then open http://localhost:3000 (no API keys).
+
+Chapters:
+0:00 The problem
+0:13 One command: docker compose up
+0:24 Pick a sample patient
+0:30 Speak naturally
+0:52 Doctor review and approval
+1:14 Two-sided printout
+1:23 Patient phone
+1:32 Reminder
+1:54 Built with agent orchestration
+2:07 Demo vs full build
+
+Code: https://github.com/dhanushscience/vaanirx-demo
