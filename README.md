@@ -14,7 +14,7 @@ A clickable walkthrough of a voice-first consultation assistant for small clinic
 docker compose up
 ```
 
-Then open http://localhost:3000. The server listens on 127.0.0.1 only. No API keys or `.env` file are needed.
+Then open http://localhost:3000. The demo is served on port 3000. No API keys or `.env` file are needed.
 
 **The first run takes several minutes**: it downloads about 350 MB of offline voice models. If that download fails, run `docker compose up web` to use the demo without the Docker voices.
 

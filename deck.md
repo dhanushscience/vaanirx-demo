@@ -10,14 +10,12 @@
 
 ## 2. Problem
 
-- Many patients cannot read drug names; they go by colour and shape
-- They forget timing and advice
-- They repeat history every visit
-- 5.2 million
-- medical errors a year in India (studies cite; all kinds)
+- Who has it: patients of small independent clinics in India, especially elderly people, people with limited reading ability and regional-language speakers. They get an English prescription they often cannot read, so they identify tablets by colour and shape and forget timing and advice.
+- Studies cite about 5.2 million medical errors a year in India (all kinds, mostly hospital research).
 
 ## 3. Solution
 
+- How it solves it: the doctor speaks, VaaniRx drafts the prescription, the doctor checks and approves, and the patient gets a picture sheet and spoken reminders in their language.
 - 1. In the demo, Speak: English, Kannada, Hindi dosing; read-aloud script, live preview (screenshot)
 - 2. In the demo, Review: Evening slot, 20 s lock; unsure doses blocked, not guessed (screenshot)
 - 3. In the demo, Print: Picture sheet in three languages, plus English pharmacy page (screenshot)
@@ -26,10 +24,9 @@
 
 ## 4. Who it is for
 
-- Doctor (Pays): 20 to 60 patients a day
-- Elderly (Free): Told what to take, and when
-- Limited reading (Free): Or regional language only
-- Feature phone (Free): Phone line: full build
+- Paying user: doctors at small clinics seeing 20 to 60 patients a day. Free users: their patients and families.
+- How many: India reports about 13.86 lakh (1.39 million) registered allopathic doctors (NMC figure given in Parliament, Aug 2025). That is the outer limit; the number in small clinics is not known to us.
+- Illustration, our assumption: 10,000 clinics at 20 to 60 consultations a day is 2 to 6 lakh consultations a day.
 
 ## 5. Safety by design
 
@@ -45,24 +42,20 @@
 
 ## 6. What it depends on
 
-- Full build: Speech recognition, behind a swappable adapter; fallback: Browser speech
-- Full build: LLM extraction, behind a swappable adapter; fallback: Rule parser
-- Full build: Text to speech, behind a swappable adapter; fallback: Device voices
-- Full build: Telephony, behind a swappable adapter; fallback: SMS and printout
-- Full build: Biometrics, behind a swappable adapter; fallback: Logged PIN
-- In the demo: offline Kannada, Hindi, English voices in Docker, no keys
-- Non-commercial licence; no native-speaker check yet. First run: about 350 MB
+- Demo uses: Wispr Flow for dictation (typing also works), Meta MMS-TTS voices through sherpa-onnx in Docker (non-commercial licence), browser speech, nginx, Docker. No AI model reads the prescription; no paid service or API key is required.
+- If Wispr Flow gets costly or stops: type, paste, or use browser or an Indian-language speech service.
+- If the voices fail or cost more: browser voice, then on-screen text; a commercial product needs licensed voices.
+- Full build: speech recognition, LLM, text to speech, telephony, biometrics, each behind an adapter. If costly: switch provider, use rules first or an open model. If it stops: browser speech, rule parser, device voices, SMS, logged PIN.
 
 ## 7. Launch plan
 
-- Weeks 1 to 6
-- 10 clinics, one district, one language
-- Weeks 6 to 12
-- Prove safety numbers
-- Months 3 to 6
-- Doctor networks, medical associations, pharmacy distributors
-- Reach patients
-- Clinic posters and health workers
+- Weeks 1 to 6: 10 clinics, one district, one language
+- Weeks 6 to 12: Prove safety numbers
+- Months 3 to 6: Doctor networks, medical associations, pharmacy distributors
+- Reach patients: Clinic posters and health workers
+- First users: doctors we or our families already know, set up in person.
+- Pricing to test: free for patients; flat monthly fee or per-prescription charge for clinics, first month free.
+- Growth: referrals through doctor networks.
 
 ## 8. How we built it
 
