@@ -355,6 +355,19 @@ function init() {
   };
   const doseWords = (slots) => ['morning', 'afternoon', 'night'].map((w, i) => `${w} ${slots[i]}`).join(', ');
   const say = (message) => { $('#status').textContent = message; };
+  const ICONS = {
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2',
+    phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  };
+  const icon = (d) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', d);
+    svg.append(path);
+    return svg;
+  };
 
   function show(screen) {
     app.screen = screen;
@@ -415,7 +428,7 @@ function init() {
     card.className = `card ${state(item)}`;
     card.querySelector('.badge').textContent = STATE_WORDS[state(item)];
     card.querySelector('h3').replaceChildren(...heading(item));
-    card.querySelector('.summary').textContent = summary(item);
+    card.querySelector('.summary').replaceChildren(...summary(item));
     card.querySelector('ul').replaceChildren(...reasons(item));
     updateLock();
   }
@@ -441,11 +454,12 @@ function init() {
   }
 
   const heading = (item) => [item.name || 'Name missing', ' ', el('strong', { textContent: item.strength || 'Strength not stated' })];
-  const summary = (item) => {
-    const dose = item.slots ? `${item.slots.join('-')} (${doseWords(item.slots)})` : 'Not stated';
-    const food = item.food ? `${item.food} food` : 'Not stated';
-    return `Dose: ${dose}. Food: ${food}. Days: ${item.days ?? 'Not stated'}.`;
-  };
+  const summary = (item) => [
+    el('div', { className: 'dose' }, ...['Morning', 'Afternoon', 'Night'].map((name, i) => el('div',
+      { className: item.slots?.[i] ? 'slot on' : 'slot' },
+      el('span', { textContent: name }), el('strong', { textContent: item.slots ? String(item.slots[i]) : '?' })))),
+    el('p', { textContent: `Food: ${item.food ? `${item.food} food` : 'Not stated'}. Days: ${item.days ?? 'Not stated'}.` }),
+  ];
   const reasons = (item) => item.flags.map((f) => el('li', { textContent: REASONS[f](item) }));
 
   function renderCard(item) {
@@ -454,7 +468,7 @@ function init() {
     card.append(el('p', { className: 'badge', textContent: item.removed ? 'Removed' : STATE_WORDS[status] }),
       el('h3', {}, ...heading(item)));
     if (item.removed) return card;
-    card.append(el('p', { className: 'summary', textContent: summary(item) }),
+    card.append(el('div', { className: 'summary' }, ...summary(item)),
       el('ul', {}, ...reasons(item)),
       el('blockquote', { textContent: item.source }));
     const actions = el('div', { className: 'actions' });
@@ -558,7 +572,9 @@ function init() {
     const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('hi') && v.localService === true);
     $('#voice').textContent = voice ? '' : 'no offline Hindi voice';
     if (!voice) return;
-    synth.speak(Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang }));
+    const talking = (on) => () => $('.handset')?.classList.toggle('talking', on);
+    synth.speak(Object.assign(new SpeechSynthesisUtterance(text),
+      { voice, lang: voice.lang, onstart: talking(true), onend: talking(false), onerror: talking(false) }));
   }
 
   function renderOutputs() {
@@ -569,12 +585,18 @@ function init() {
       $('#phone').replaceChildren(el('p', { className: 'empty', textContent: NOT_APPROVED }));
       return;
     }
+    // Picture first, one word under it; the full question stays as the accessible name.
+    const tile = (picture, word, label, onclick, className) => {
+      const node = el('button', { type: 'button', className, onclick }, picture, el('span', { textContent: word }));
+      node.setAttribute('aria-label', label);
+      return node;
+    };
     $('#phone').replaceChildren(el('div', { className: 'handset', lang: 'hi' },
-      el('h3', { textContent: done.patient.name }),
-      el('p', { textContent: done.patient.phone }),
-      button('अभी कौन सी दवा लूँ?', () => speak(spokenDose(nextDose(done.items, new Date().getHours()))), 'primary'),
-      button('मेरी याद दिलाने वाली बातें', () => speak(reminderLines(done.items).join('।\n')), 'primary'),
-      button('मुझे फ़ोन करें', () => speak('फ़ोन आएगा। (simulated / नकली कॉल)'), 'primary'),
+      tile(el('img', { src: 'logo.png', alt: '' }), 'दवा', 'दवा: अभी कौन सी दवा लूँ?',
+        () => speak(spokenDose(nextDose(done.items, new Date().getHours()))), 'ask'),
+      el('div', { className: 'more' },
+        tile(icon(ICONS.clock), 'समय', 'समय: मेरी याद दिलाने वाली बातें', () => speak(reminderLines(done.items).join('।\n')), 'times'),
+        tile(icon(ICONS.phone), 'फ़ोन', 'फ़ोन: मुझे फ़ोन करें', () => speak('फ़ोन आएगा। (simulated / नकली कॉल)'), 'call')),
       el('p', { id: 'spoken', ariaLive: 'polite' }),
       el('p', { id: 'voice', lang: 'en' })));
   }

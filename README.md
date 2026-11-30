@@ -24,7 +24,7 @@ Five screens, with steps across the top:
    - Cancelled **Pan** card: press **Confirm removal**.
    - Wait for the 20-second lock to end (it counts only while this screen is visible), then press **Approve**. A fingerprint animation plays (simulated; no real fingerprint is read).
 4. **Printout.** Two pages: English prescription for the pharmacy, and a summary with timings in the patient's language. Click **Print** to use the browser's print dialog. Before approval the sheet says "Not approved".
-5. **Patient phone.** A phone-shaped screen with three Hindi buttons: **अभी कौन सी दवा लूँ?** (What do I take now? Shows the next dose and reads it aloud if the browser has an offline Hindi voice), **मेरी याद दिलाने वाली बातें** (My reminders), and **मुझे फ़ोन करें** (Call me; simulated, no call is made).
+5. **Patient phone.** A phone-shaped screen with three picture buttons (logo = दवा, clock = समय, phone = फ़ोन), with these accessible names: **अभी कौन सी दवा लूँ?** (What do I take now? Shows the next dose and reads it aloud if the browser has an offline Hindi voice), **मेरी याद दिलाने वाली बातें** (My reminders), and **मुझे फ़ोन करें** (Call me; simulated, no call is made).
 
 ## Where Wispr Flow fits
 
