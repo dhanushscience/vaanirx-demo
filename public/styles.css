@@ -25,11 +25,11 @@ label { display: block; font-weight: 600; }
 input:not([type="radio"]), select, textarea { display: block; width: 100%; min-height: 44px; padding: 8px;
   border: 1px solid #7b8a97; border-radius: 6px; background: var(--paper); font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.card { margin: 12px 0; padding: 12px 16px; background: var(--paper); border: 1px solid var(--line);
-  border-left: 8px solid #2e7d32; border-radius: 8px; }
-.card.block { border-left-color: #b3261e; }
-.card.amber { border-left-color: #b87500; }
-.card.cancelled, .card.removed { border-left-color: #66737f; background: #eceff1; }
+.card { margin: 12px 0; padding: 12px 16px; background: var(--paper); border: 3px solid #2e7d32;
+  border-radius: 8px; }
+.card.block { border-color: #b3261e; background: #fdeceb; }
+.card.amber { border-color: #b87500; background: #fff6e0; }
+.card.cancelled, .card.removed { border-color: #66737f; background: #eceff1; }
 .badge { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .card h3 strong { display: inline-block; font-size: 1.6rem; }
 blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--soft);
