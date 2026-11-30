@@ -36,9 +36,11 @@ input:not([type="radio"]), select, textarea { display: block; width: 100%; min-h
 .card.ok .badge { color: var(--brand); }
 .card.block .badge { color: #93000a; }
 .card.amber .badge { color: #6b4200; }
-.dose { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+#translation p { margin: 2px 0; overflow-wrap: anywhere; }
+#translation .original { color: var(--soft); font-size: .875rem; }
+.dose { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
 .slot { padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); text-align: center; }
-.slot span { display: block; font-size: .8rem; color: var(--soft); }
+.slot span { display: block; overflow-wrap: anywhere; font-size: .75rem; color: var(--soft); }
 .slot strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .slot.on { border: 2px solid var(--ink); }
 .card.cancelled h3, .card.cancelled .dose { text-decoration: line-through; }

@@ -2,31 +2,56 @@
 
 const NOT_APPROVED = 'Not approved';
 const MEDICINES = [
-  ['Dolo', '650 mg', 'long white tablet', 'लंबी सफ़ेद गोली'],
-  ['Crocin', '500 mg', 'round white tablet', 'गोल सफ़ेद गोली'],
-  ['Azithral', '500 mg', 'oval white tablet', 'अंडाकार सफ़ेद गोली'],
-  ['Pan', '40 mg', 'oval yellow tablet', 'अंडाकार पीली गोली'],
-  ['Cetzine', '10 mg', 'small white round tablet, like a button', 'बटन जैसी छोटी गोल सफ़ेद गोली', 'Cetanil'],
-  ['Glycomet', '500 mg', 'large round white tablet', 'बड़ी गोल सफ़ेद गोली'],
-  ['Amlong', '5 mg', 'small flat white tablet', 'छोटी चपटी सफ़ेद गोली'],
-  ['Telma', '40 mg', 'long white tablet with a middle line', 'बीच में लकीर वाली लंबी सफ़ेद गोली'],
-  ['Augmentin', '625 mg', 'large long white tablet', 'बड़ी लंबी सफ़ेद गोली'],
-  ['Cetanil', '10 mg', 'small round pink tablet', 'छोटी गोल गुलाबी गोली', 'Cetzine'],
-].map(([name, strength, en, hi, confusable]) => ({ name, strength, look: { en, hi }, confusable }));
+  ['Dolo', '650 mg', 'long white tablet', 'लंबी सफ़ेद गोली', 'ಉದ್ದ ಬಿಳಿ ಮಾತ್ರೆ', 'डोलो|ಡೋಲೋ|ಡೊಲೊ'],
+  ['Crocin', '500 mg', 'round white tablet', 'गोल सफ़ेद गोली', 'ದುಂಡಗಿನ ಬಿಳಿ ಮಾತ್ರೆ', 'क्रोसिन|ಕ್ರೋಸಿನ್'],
+  ['Azithral', '500 mg', 'oval white tablet', 'अंडाकार सफ़ेद गोली', 'ಅಂಡಾಕಾರದ ಬಿಳಿ ಮಾತ್ರೆ', 'एज़िथ्रल|अज़िथ्रल|एजिथ्रल|ಅಜಿಥ್ರಾಲ್|ಅಜಿತ್ರಾಲ್'],
+  ['Pan', '40 mg', 'oval yellow tablet', 'अंडाकार पीली गोली', 'ಅಂಡಾಕಾರದ ಹಳದಿ ಮಾತ್ರೆ', 'पैन|पॅन|ಪ್ಯಾನ್'],
+  ['Cetzine', '10 mg', 'small white round tablet, like a button', 'बटन जैसी छोटी गोल सफ़ेद गोली', 'ಗುಂಡಿಯಂತಹ ಸಣ್ಣ ದುಂಡು ಬಿಳಿ ಮಾತ್ರೆ', 'सेटज़ीन|सेटजीन|ಸೆಟ್ಜಿನ್', 'Cetanil'],
+  ['Glycomet', '500 mg', 'large round white tablet', 'बड़ी गोल सफ़ेद गोली', 'ದೊಡ್ಡ ದುಂಡಗಿನ ಬಿಳಿ ಮಾತ್ರೆ', 'ग्लाइकोमेट|ಗ್ಲೈಕೊಮೆಟ್'],
+  ['Amlong', '5 mg', 'small flat white tablet', 'छोटी चपटी सफ़ेद गोली', 'ಸಣ್ಣ ಚಪ್ಪಟೆ ಬಿಳಿ ಮಾತ್ರೆ', 'एमलोंग|अम्लोंग|ಆಮ್ಲಾಂಗ್'],
+  ['Telma', '40 mg', 'long white tablet with a middle line', 'बीच में लकीर वाली लंबी सफ़ेद गोली', 'ಮಧ್ಯದಲ್ಲಿ ಗೆರೆ ಇರುವ ಉದ್ದ ಬಿಳಿ ಮಾತ್ರೆ', 'टेल्मा|ಟೆಲ್ಮಾ'],
+  ['Augmentin', '625 mg', 'large long white tablet', 'बड़ी लंबी सफ़ेद गोली', 'ದೊಡ್ಡ ಉದ್ದ ಬಿಳಿ ಮಾತ್ರೆ', 'ऑगमेंटिन|ಆಗ್ಮೆಂಟಿನ್'],
+  ['Cetanil', '10 mg', 'small round pink tablet', 'छोटी गोल गुलाबी गोली', 'ಸಣ್ಣ ದುಂಡು ಗುಲಾಬಿ ಮಾತ್ರೆ', 'सेटानिल|ಸೆಟಾನಿಲ್', 'Cetzine'],
+].map(([name, strength, en, hi, kn, native, confusable]) => ({ name, strength, look: { en, hi, kn }, native, confusable }));
 const PATIENTS = [
-  { name: 'सुनीता देवी', en: 'Sunita Devi', phone: '00000 00001', lang: 'Hindi' },
-  { name: 'रमेश कुमार', en: 'Ramesh Kumar', phone: '00000 00002', lang: 'Hindi' },
+  { name: 'ಲಕ್ಷ್ಮಿ ಗೌಡ', en: 'Lakshmi Gowda', phone: '00000 00001', lang: 'kn', language: 'Kannada' },
+  { name: 'सुनीता देवी', en: 'Sunita Devi', phone: '00000 00002', lang: 'hi', language: 'Hindi' },
+  { name: 'John Mathew', en: 'John Mathew', phone: '00000 00003', lang: 'en', language: 'English' },
 ];
-const SAMPLE = `Doctor: Namaste, what is the problem today?
-Patient: I have fever and cough. I took Crocin yesterday.
-Doctor: Dolo 650 mg 1-0-1 after food for 5 days.
-Doctor: Azithrel 500 mg 1-0-0 after food for 3 days.
-Doctor: Cetzine 10 mg 0-0-1 khane ke baad 3 days.
-Doctor: Pan 40 mg 1-0-0 before food for 5 days. No, not that one.
-Doctor: Drink warm water and rest.`;
+// One consultation, line-aligned: each column is a sample and also the hand-written translation of the others.
+const LINES = [
+  { en: 'Doctor: Hello, please sit down. What is troubling you today?',
+    kn: 'ಡಾಕ್ಟರ್: ನಮಸ್ಕಾರ, ಕುಳಿತುಕೊಳ್ಳಿ. ಇವತ್ತು ಏನು ತೊಂದರೆ?',
+    hi: 'डॉक्टर: नमस्ते, बैठिए। आज क्या तकलीफ़ है?' },
+  { en: 'Patient: I have had fever and cough, doctor. I took Crocin yesterday.',
+    kn: 'ರೋಗಿ: ಡಾಕ್ಟ್ರೇ, ಜ್ವರ ಮತ್ತು ಕೆಮ್ಮು ಇದೆ. ನಿನ್ನೆ Crocin ತಗೊಂಡೆ.',
+    hi: 'मरीज़: डॉक्टर साहब, बुखार और खांसी है। कल Crocin ली थी।' },
+  { en: 'Doctor: Take Dolo 650 mg after breakfast and after dinner for five days.',
+    kn: 'ಡಾಕ್ಟರ್: Dolo 650 mg ಬೆಳಿಗ್ಗೆ ತಿಂಡಿ ಆದ ಮೇಲೆ ಮತ್ತು ರಾತ್ರಿ ಊಟ ಆದ ಮೇಲೆ ಐದು ದಿನ ತಗೊಳ್ಳಿ.',
+    hi: 'डॉक्टर: Dolo 650 mg सुबह नाश्ते के बाद और रात के खाने के बाद पांच दिन तक लीजिए।' },
+  { en: 'Doctor: Azithrel 500 mg, one tablet in the morning after food for three days.',
+    kn: 'ಡಾಕ್ಟರ್: Azithrel 500 mg ಬೆಳಿಗ್ಗೆ ಊಟ ಆದ ಮೇಲೆ ಒಂದು ಮಾತ್ರೆ, ಮೂರು ದಿನ.',
+    hi: 'डॉक्टर: Azithrel 500 mg सुबह खाने के बाद एक गोली, तीन दिन।' },
+  { en: 'Doctor: Cetzine 10 mg at night after food for three days.',
+    kn: 'ಡಾಕ್ಟರ್: Cetzine 10 mg ರಾತ್ರಿ ಊಟ ಆದ ಮೇಲೆ ಮೂರು ದಿನ.',
+    hi: 'डॉक्टर: Cetzine 10 mg रात को खाने के बाद तीन दिन।' },
+  { en: 'Patient: Should I take something for acidity also?',
+    kn: 'ರೋಗಿ: ಅಸಿಡಿಟಿಗೆ ಏನಾದರೂ ಬೇಕಾ?',
+    hi: 'मरीज़: क्या एसिडिटी के लिए भी कुछ लेना है?' },
+  { en: 'Doctor: Pan 40 mg before breakfast for five days. No, not that one.',
+    kn: 'ಡಾಕ್ಟರ್: Pan 40 mg ಬೆಳಿಗ್ಗೆ ತಿಂಡಿಗೆ ಮೊದಲು ಐದು ದಿನ. ಬೇಡ, ಅದು ಬೇಡ.',
+    hi: 'डॉक्टर: Pan 40 mg सुबह नाश्ते से पहले पांच दिन। नहीं, वो मत लीजिए।' },
+  { en: 'Doctor: Drink warm water and rest well.',
+    kn: 'ಡಾಕ್ಟರ್: ಬಿಸಿ ನೀರು ಕುಡಿಯಿರಿ, ಚೆನ್ನಾಗಿ ವಿಶ್ರಾಂತಿ ಮಾಡಿ.',
+    hi: 'डॉक्टर: गरम पानी पीजिए और अच्छे से आराम कीजिए।' },
+  { en: 'Patient: Okay doctor, thank you.',
+    kn: 'ರೋಗಿ: ಸರಿ ಡಾಕ್ಟ್ರೇ, ಧನ್ಯವಾದ.',
+    hi: 'मरीज़: ठीक है डॉक्टर साहब, धन्यवाद।' },
+];
+const SAMPLES = Object.fromEntries(['en', 'kn', 'hi'].map((l) => [l, LINES.map((line) => line[l]).join('\n')]));
 
 const BLOCK_FLAGS = ['near', 'unknown', 'strength-differs', 'conflict', 'unsupported', 'suffix', 'duplicate', 'restored', 'later'];
-const AMBER_FLAGS = ['lookalike', 'strength-list', 'food-missing', 'twice', 'speaker'];
+const AMBER_FLAGS = ['script', 'lookalike', 'strength-list', 'food-missing', 'twice', 'speaker'];
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const toNumber = (word) => (NUMBERS.includes(word) ? NUMBERS.indexOf(word) : Number(word));
@@ -34,14 +59,17 @@ const NUM = `(?:\\d+|${NUMBERS.slice(1).join('|')})`;
 const DIGIT = '([0-2]|zero|one|two)';
 const TRIPLE = new RegExp(`(?<![\\w.-])${DIGIT}(?:\\s*-\\s*|\\s+)${DIGIT}(?:\\s*-\\s*|\\s+)${DIGIT}(?![\\w-]|\\.\\d)`, 'g');
 const PHRASES = [
-  [/\btwice a day\b|\bdo baar\b/g, [1, 0, 1]],
-  [/\bthree times a day\b/g, [1, 1, 1]],
-  [/\bmorning\b/g, [1, 0, 0]],
-  [/\bat night\b/g, [0, 0, 1]],
+  [/\btwice(?: a day| daily)?\b|\bdo baar\b/g, [1, 0, 0, 1]],
+  [/\b(?:three times|thrice)(?: a day| daily)?\b/g, [1, 1, 0, 1]],
   [/\bonce a day\b|\bonce daily\b/g, null],
 ];
-const UNSUPPORTED = /\bhalf\b|\bquarter\b|[½¼]|\d\s*\/\s*\d|\d(\s*-\s*\d){3,}|\b0\s*-\s*0\s*-\s*0\b|\bweekly\b|\bonce a week\b|\balternate day|\bevery\s+\w+\s+hours?\b|\bfour times\b|\bsos\b|\bif needed\b|\bwhen required\b|\bas needed\b|\b(if|when|unless|agar|double|in case)\b|\bsyrup\b|\bml\b|\d\s*ml\b/;
-const FOLLOW_UP = new RegExp(`\\b(come back|review|follow[ -]?up)\\b[^,\\d]*?\\b${NUM}\\s*(days?|din|weeks?)\\b`, 'g');
+const TIMES = ['morning', 'afternoon', 'evening', 'night'];
+const MEALS = { breakfast: 0, lunch: 1, dinner: 3 };
+const TIME_WORD = /\b(morning|afternoon|evening|night)\b/g;
+const FOOD = /\b(after|before)\s+(?:(?:the|your|having)\s+)?(food|meals?|eating|breakfast|lunch|dinner)\b((?:\s*(?:,|and|&)\s*(?:breakfast|lunch|dinner)\b)*)/g;
+const UNSUPPORTED = /\bhalf\b|\bquarter\b|[½¼]|\d\s*\/\s*\d|\d(\s*-\s*\d){3,}|\b0\s*-\s*0\s*-\s*0\b|\bweekly\b|\bonce a week\b|\balternate day|\bevery\s+\w+\s+hours?\b|\bfour times\b|\bsos\b|\bif needed\b|\bwhen required\b|\bas needed\b|\b(if|when|unless|agar|double|in case|except|without|skip|then)\b|\bsyrup\b|\bml\b|\d\s*ml\b/;
+// Only the bare follow-up phrase is dropped; any other word between it and the number stays and blocks.
+const FOLLOW_UP = new RegExp(`\\b(come back|review|follow[ -]?up)\\s+(?:(?:after|in)\\s+)?${NUM}\\s*(days?|din|weeks?)\\b`, 'g');
 const DURATION = new RegExp(`(?<![\\w.])(${NUM})\\s*-?\\s*(days?|din|weeks?)\\b`, 'g');
 const BIG = 'eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|sau|pachaas|hazaar';
 const WORD = `(?:${BIG}|${NUMBERS.join('|')})`;
@@ -54,21 +82,89 @@ const PREFIX_NUMBER = new RegExp(`\\b(?:${BIG}|${NUMBERS.filter((n) => n !== 'on
 const ONE_TABLET = /\bone\s+(?:tablet|tab|goli|capsule|cap)\b/g;
 // The demo supports exactly one tablet per dose.
 const TABLET_COUNT = /(?<![\d.])\b(?:two|three|four|five|six|seven|eight|nine|ten|half|do|teen|char|aadhi|[02-9]|1\d|\d*\.\d+)\s*-?\s*(?:tablets?|tabs?|goli(?:yan)?|capsules?|caps?|pills?)\b/;
-const TIME_OF_DAY = /\b(?:morning|afternoon|evening|night|nights|noon|midnight|tonight|bedtime|breakfast|lunch|dinner|subah|dopahar|shaam|raat)\b/;
+const TIME_OF_DAY = /\b(?:mornings?|afternoons?|evenings?|nights?|noon|midnight|tonight|bedtime|breakfast|lunch|dinner)\b|_/;
 // A later sentence with no medicine that takes back (CANCELS) or changes (CHANGES) what was said before.
 const CANCELS = /\b(?:stop\w*|cancel\w*|discontinu\w*|not that|never ?mind|not needed|no need|leave (?:that|it)|band karo|mat lo)\b|^\W*(?:no|don'?t)\b(?!.*\b(?:food|water|drink|eat|oil)\b)/;
-const CHANGES = /\b(?:actually|wait|sorry|instead|make it|change|correction|only|if|when|unless|agar|sos|as needed|before food|after food|khane|not|no|don'?t|never|nahi|mat|avoid|allerg\w*|leave|skip|forget|hold|remove|scratch|twice|thrice|double|enough|wrong|hang on|in case)\b|^\W*(?:(?:take|make|give)\s+(?:it\s+|that\s+)?)?(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\b/;
+const CHANGES = /\b(?:actually|wait|sorry|instead|make it|change|correction|only|except|without|if|when|unless|agar|sos|as needed|before food|after food|khane|not|no|don'?t|never|nahi|mat|avoid|allerg\w*|leave|skip|forget|hold|remove|scratch|twice|thrice|double|enough|wrong|hang on|in case)\b|^\W*(?:(?:take|make|give)\s+(?:it\s+|that\s+)?)?(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\b/;
 const TAKES_BACK = /\b(?:not that|no,|actually|wait|sorry|instead|(?:stop|cancel|leave) (?:that|it|this|both|all)|never ?mind|change|replace|switch)/;
-const AFTER = /\bafter food\b|\bkhane ke baad\b/g;
-const BEFORE = /\bbefore food\b|\bkhane se pehle\b/g;
-const NEGATED_FOOD = /\b(not|no|don'?t|never|nahi|mat)\b[^,]{0,12}?(after food|before food|khane)|(after food|khane ke baad|before food|khane se pehle)\s+(nahi|mat)\b/;
+const NEGATED_FOOD = /\b(not|no|don'?t|never)\b[^,]{0,12}?\b(after|before) (food|meals?|breakfast|lunch|dinner)|\b(after|before) (food|meals?|breakfast|lunch|dinner)\s+not\b/;
 const CANCEL = /\b(stop\w*|cancel\w*|discontinu\w*|don'?t|do not|not|no|never|avoid|allergic|band karo|mat lo|nahi)\b/;
 const STOPWORDS = new Set(('after before for of daily once twice at in khane take give the a an and then also it is this that one two three '
   + 'four five six seven eight nine ten zero food days day din week weeks tab tablet tablets cap capsule syrup inj ke baad se pehle '
-  + 'do baar times morning afternoon evening night along only mg mcg g ml with to be').split(' '));
+  + 'do baar times morning afternoon evening night along only mg mcg g ml with to be breakfast lunch dinner meal meals twice thrice daily tablet tablets not stop that if when').split(' '));
 
 const normalise = (text) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/[–—]/g, '-');
-const findMedicine = (name) => MEDICINES.find((m) => m.name.toLowerCase() === name.toLowerCase());
+// NFC and no zero-width joiners: dictation tools differ on both.
+const clean = (text) => String(text).normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g, '');
+// \b does not work for Devanagari or Kannada.
+const word = (pattern) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${clean(pattern)})(?![\\p{L}\\p{M}])`, 'giu');
+const NUMBER_WORDS = [['ಒಂದು', 'एक', 'ondu|ek'], ['ಎರಡು', 'दो', 'eradu|do'], ['ಮೂರು', 'तीन', 'mooru|muru|teen'],
+  ['ನಾಲ್ಕು', 'चार', 'naa?lku|chaa?r'], ['ಐದು', 'पांच|पाँच', 'aidu|paa?nch'], ['ಆರು', 'छह|छः', 'aaru|chhe|chhah'], ['ಏಳು', 'सात', 'elu|saat'],
+  ['ಎಂಟು', 'आठ', 'entu|aath'], ['ಒಂಬತ್ತು', 'नौ', 'ombattu|nau'], ['ಹತ್ತು', 'दस', 'hattu|das']];
+// Spoken Kannada, Hindi and romanised forms become the English words the rules read. Order matters.
+const LEXICON = [
+  ['ಊಟವಾದ ಮೇಲೆ|oota ?vada mele', 'food _after'],
+  ['ಆದ ?ಮೇಲೆ|ಆದ ?ನಂತರ|ನಂತರ|ಮೇಲೆ|aa?da mele|aa?da nantara|nantara|mele|के बाद|ke baad|बाद|baad', '_after'],
+  ['ಮೊದಲು|ಮುಂಚೆ|modalu|modh?lu|munche|से पहले|के पहले|se pehle|se pahle|ke pehle|पहले|pehle', '_before'],
+  ['ತಿಂಡಿ(?:ಯ|ಗೆ)?|ನಾಶ್ತಾ|ಬ್ರೇಕ್ಫಾಸ್ಟ್(?:ಗೆ)?|tindi(?:ya|ge)?|नाश्ता|नाश्ते|naa?shta|naa?shte|ब्रेकफास्ट', 'breakfast'],
+  ['ಲಂಚ್|लंच', 'lunch'], ['ಡಿನ್ನರ್|डिनर', 'dinner'],
+  // Plain oota or khana is "food": it names no meal, so it never sets a time by itself.
+  ['खाना खाने|khana khane|ಊಟ(?:ದ|ಕ್ಕೆ)?|ಆಹಾರ(?:ದ)?|oota(?:da|kke)?|खाना|खाने|भोजन|khaa?na|khaa?ne', 'food'],
+  ['ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಬೆಳಗಿನ|ಮಾರ್ನಿಂಗ್|beligge|belagge|belagina|bellige|सुबह|सवेरे|subah|subha|savere', 'morning'],
+  ['ಮಧ್ಯಾಹ್ನ(?:ದ|ಕ್ಕೆ)?|madhyaa?h?na(?:da)?|madhyaana|दोपहर|dopah[ae]r|dopeher', 'afternoon'],
+  ['ಸಂಜೆ(?:ಗೆ|ಯ)?|sanje(?:ge)?|शाम|shaa?m', 'evening'],
+  ['ರಾತ್ರಿ(?:ಗೆ|ಯ)?|ನೈಟ್|raa?th?ri(?:ge)?|रात|raa?t', 'night'],
+  ['[\\p{L}\\p{M}]*ಬೇಡಿ?|[a-z]*bed(?:a|i|ri)|[a-z]*(?:baa?radu|bardu|koodadu|kudadu)|[\\p{L}\\p{M}]*(?:ಬಾರದು|ಕೂಡದು)|ನಿಲ್ಲಿಸಿ(?:ಬಿಡಿ)?|ನಿಲ್ಸಿ|nill?isi|nilsi|मत|बंद|band|रोकिए|रोकें|ಕ್ಯಾನ್ಸಲ್|कैंसल', 'stop'],
+  ['ಇಲ್ಲ|illa|नहीं|नही|ना|न|nahin?|mat', 'not'],
+  ['ಇದ್ದರೆ|ಇದ್ರೆ|ಬಂದರೆ|ಬಂದ್ರೆ|ಆದರೆ|iddare|idre|bandare|bandre|अगर|यदि|agar', 'if'],
+  ['जब|jab', 'when'], ['ಬದಲು|badalu|बदले|badle', 'instead'], ['ಅದು|ಅದನ್ನು|वो|वह|उसे', 'that'],
+  ['ಪ್ರತಿದಿನ|ಪ್ರತಿ ದಿನ|रोज़ाना|रोज़|हर दिन', 'daily'],
+  ['ದಿನ(?:ಗಳು|ಗಳ|ಗಳವರೆಗೆ|ದವರೆಗೆ)?|ದಿವಸ|dina(?:galu|gala)?|दिनों|दिन|din', 'days'],
+  ['ವಾರ|vaara|हफ़्ते|हफ्ते|hafte', 'weeks'],
+  ['ಮಾತ್ರೆ(?:ಗಳು|ಗಳನ್ನು|ಯನ್ನು)?|ಟ್ಯಾಬ್ಲೆಟ್|maa?th?re|गोलियाँ|गोलियां|गोली|टैबलेट|goliyan|goli', 'tablet'],
+  ['ಎಂಜಿ|एमजी|मिलीग्राम', 'mg'], ['ಮತ್ತು|ಹಾಗೂ|mattu|और|aur', 'and'],
+  ['ನೂರು|ಐವತ್ತು|सौ|पचास', 'hundred'], ['ಅರ್ಧ|ardha|आधी|आधा|aadhi', 'half'],
+  // Bigger, fractional, alternative or "only" wording is never read; it must block.
+  ['gyarah|barah|terah|chaudah|pandrah|solah|satrah|atharah|bees|pachees|tees|chalis|pachas|hannondu|hanneradu|hadinaidu|ippattu|muvattu|nalvattu|aivattu|nooru', 'twenty'],
+  ['dedh|dhai|sawa|ondoovare', 'half'], ['या|ಅಥವಾ|athh?ava|ya', 'or'], ['से|se', 'to'],
+  ['ಮಾತ್ರ|matra|maatra|सिर्फ|sirf|केवल', 'if'], ['फिर|phir|ಆಮೇಲೆ|aamele', 'then'],
+  // "do" is also an English word, so it counts only before a number or unit.
+  ...NUMBER_WORDS.flatMap(([kn, hi, roman], i) => [[`${kn}|${hi}`, NUMBERS[i + 1]],
+    [i === 1 ? 'eradu|do(?= (?:days|weeks|tablet|or|to|teen|three))' : roman, NUMBERS[i + 1]]]),
+  // Native-script filler only. Any other word left in a medicine sentence blocks it (see FILLER).
+  ['ತೆಗೆದುಕೊಳ್ಳಿ|ತಗೊಳ್ಳಿ|ತೊಗೊಳ್ಳಿ|ತಗೋಳಿ|ಸೇವಿಸಿ|ಅನ್ನು|ನಿಮಗೆ|लीजिए|लीजिये|लें|लेना|लेनी|खाइए|तक|के लिए|के|का|को|में|है|आपको', ' '],
+].map(([pattern, to]) => [word(pattern), to]);
+const NATIVE_NAMES = MEDICINES.map((m) => [word(m.native), m.name]);
+const POSTPOSED = /\b((?:(?:breakfast|lunch|dinner)\s*(?:and|,)\s*)*(?:breakfast|lunch|dinner|food))\s+_(after|before)\b/gi;
+// "night food" is dinner, but not in "morning and night food".
+const TIMED_FOOD = /(?<!\b(?:morning|afternoon|evening|night)\s*(?:and|,)?\s*)\b(morning|afternoon|night) food\b/gi;
+
+function canonical(sentence) {
+  let text = sentence.replace(/[०-९೦-೯]/g, (d) => d.charCodeAt(0) - (d < '\u0c00' ? 0x966 : 0xce6));
+  // "~" marks a name heard in native script.
+  for (const [pattern, name] of NATIVE_NAMES) text = text.replace(pattern, `${name}~`);
+  for (const [pattern, to] of LEXICON) text = text.replace(pattern, to);
+  return text.replace(/\s+/g, ' ')
+    .replace(TIMED_FOOD, (_, time) => ({ morning: 'breakfast', afternoon: 'lunch', night: 'dinner' })[time.toLowerCase()])
+    .replace(POSTPOSED, '$2 $1').trim();
+}
+// Allow-list: any other word left in a medicine sentence may change its meaning, so it blocks.
+// Never add "do" (Hindi "two"), conditions, negations or frequency words.
+const FILLER = new Set(('a an the and also please ok okay so now hello doctor i am will you your it is start take taking give giving write '
+  + 'of for to in at with warm water daily one tab tablet tablets cap capsule capsules syrup inj '
+  + 'tagoli tagolli thagoli togoli tagobeku kodi lo lena lijiye lijiyega khaiye dijiye le liye ko ka ke ki tak mein me hai').split(' '));
+const unknownWords = (text) => (text.match(/[\p{L}\p{M}']+/gu) || []).some((w) => !FILLER.has(w));
+// A later doctor sentence leaves earlier cards alone only if it is made entirely of these phrases.
+const BENIGN = [
+  'drink (?:(?:plenty|lots) of )?(?:(?:warm|hot) )?water', '(?:take )?rest(?: well)?', 'come back if (?:the )?fever continues',
+  '(?:come back|review|follow[ -]?up) (?:after|in) \\w+ (?:days?|weeks?)', 'thank you', 'thanks', 'okay', 'ok', 'bye', 'get well soon', 'and', 'doctor',
+  'ಬಿಸಿ ನೀರು ಕುಡಿಯಿರಿ', 'ಚೆನ್ನಾಗಿ ವಿಶ್ರಾಂತಿ ಮಾಡಿ', 'ಧನ್ಯವಾದ', 'ಸರಿ',
+  'गरम पानी पीजिए', 'अच्छे से आराम कीजिए', 'और', 'धन्यवाद', 'ठीक है',
+].map((p) => word(p));
+const benign = (sentence) => !/[\p{L}\d]/u.test(BENIGN.reduce((rest, p) => rest.replace(p, ' '), clean(sentence)));
+// "Stop the first one": which card is meant is unknown, so every earlier card is marked.
+const OTHER_CARD = /\b(?:first|second|third|other|previous|earlier|above|pehl[ia]\w*|d[ou]+sr\w*|modalane\w*|eradane\w*)\b|पहली|पहला|पहले वाल|दूसर|ಮೊದಲನೆ|ಮೊದಲನೇ|ಎರಡನೆ|ಎರಡನೇ/i;
+const findMedicine = (name) =>MEDICINES.find((m) => m.name.toLowerCase() === name.toLowerCase());
 
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -126,10 +222,13 @@ function parseSegment(segment, mention, prefix) {
     }
   }
 
+  if (mention.native) flags.add('script');
+  if (/(?!\p{Script=Latin})\p{L}/u.test(text + before)) flags.add('unsupported');
+
   const doses = [];
   text = text.replace(TRIPLE, (_, ...parts) => {
-    const slots = parts.slice(0, 3).map(toNumber);
-    if (slots.some(Boolean)) doses.push(slots);
+    const [m, a, n] = parts.slice(0, 3).map(toNumber);
+    if (m || a || n) doses.push([m, a, 0, n]);
     else flags.add('unsupported');
     return ' ';
   });
@@ -141,17 +240,32 @@ function parseSegment(segment, mention, prefix) {
     });
   }
 
-  const hasAfter = text.search(AFTER) >= 0;
-  const hasBefore = text.search(BEFORE) >= 0;
-  let food = hasAfter ? 'after' : hasBefore ? 'before' : null;
-  if ((hasAfter && hasBefore) || NEGATED_FOOD.test(text)) {
+  const timings = new Set();
+  const meals = new Set();
+  const negatedFood = NEGATED_FOOD.test(text);
+  text = text.replace(FOOD, (_, timing, first, more) => {
+    timings.add(timing);
+    for (const meal of `${first} ${more}`.match(/breakfast|lunch|dinner/g) || []) meals.add(MEALS[meal]);
+    return ' ';
+  });
+  const times = new Set();
+  text = text.replace(TIME_WORD, (_, time) => {
+    times.add(TIMES.indexOf(time));
+    return ' ';
+  });
+  let food = timings.size === 1 ? [...timings][0] : null;
+  if (timings.size > 1 || negatedFood) {
     food = null;
     flags.add('conflict');
   } else if (!food) flags.add('food-missing');
-  text = text.replace(AFTER, ' ').replace(BEFORE, ' ');
+  const spoken = new Set([...times, ...meals]);
+  // "morning after lunch": neither list explains the other, so they are not merged.
+  if (spoken.size > Math.max(times.size, meals.size)) flags.add('unsupported');
+  if (spoken.size) doses.push(TIMES.map((_, i) => (spoken.has(i) ? 1 : 0)));
 
-  // Any time-of-day word the dose pattern did not consume means the schedule was not fully read.
-  if (TIME_OF_DAY.test(text) || TIME_OF_DAY.test(before)) flags.add('unsupported');
+  // Any time, meal or before/after word left over means the schedule was not fully read.
+  if (TIME_OF_DAY.test(text) || TIME_OF_DAY.test(before) || /\b(after|before)\b/.test(text + before)) flags.add('unsupported');
+  text = text.replace(ONE_TABLET, ' ');
 
   const durations = [];
   let badDuration = false;
@@ -173,7 +287,7 @@ function parseSegment(segment, mention, prefix) {
   };
   text = text.replace(/^[\s,:-]*(\d+(?:\.\d+)?)(?![\d.]*\d)\s*(mcg\b|mg\b|g\b)?/, readStrength);
   text = text.replace(/(?<![\d.])(\d+(?:\.\d+)?)\s*(mcg|mg|g)\b/g, readStrength);
-  const spare = text.replace(ONE_TABLET, ' ');
+  const spare = text;
   const wordStrength = BIG_NUMBER.test(spare) || LEADING_NUMBER.test(spare);
   if (wordStrength || SPARE_NUMBER.test(spare) || PREFIX_NUMBER.test(before)) flags.add('unsupported');
   const listed = med ? med.strength.split(' ') : null;
@@ -191,6 +305,8 @@ function parseSegment(segment, mention, prefix) {
   }
 
   if (/\d/.test(text)) flags.add('unsupported');
+  const unread = unknownWords(text) || unknownWords(before);
+  if (unread) flags.add('unsupported');
   const differentDose = new Set(doses.map(String)).size > 1;
   const differentDays = new Set(durations).size > 1;
   if (differentDose || differentDays || /\b(sorry|instead|make it)\b/.test(text)) flags.add('conflict');
@@ -206,57 +322,73 @@ function parseSegment(segment, mention, prefix) {
   if (!med) flags.add('unknown');
   if (med && mention.near) flags.add('near');
   if (med && !mention.near && med.confusable) flags.add('lookalike');
-  return { heard, name: med ? med.name : mention.word || 'unknown', strength, slots, food, days, flags: [...flags] };
+  return { heard, name: med ? med.name : mention.word || 'unknown', strength, slots, food, days, flags: [...flags], unread };
 }
 
 // Marks earlier cards when a later sentence takes them back or changes them.
 function amend(items, sentence, lower) {
-  const flag = CANCELS.test(lower) ? 'cancelled' : 'later';
-  for (const item of /\b(?:both|all|everything)\b/.test(lower) ? items : items.slice(-1)) {
+  const unsure = items.length > 1 && OTHER_CARD.test(sentence);
+  const flag = !unsure && CANCELS.test(lower) ? 'cancelled' : 'later';
+  for (const item of unsure || /\b(?:both|all|everything)\b/.test(lower) ? items : items.slice(-1)) {
     if (!item.flags.includes(flag)) item.flags.push(flag);
     item.source += ` ${sentence}`;
+    item.quotes.push(sentence);
   }
 }
+
+const DOCTOR_WORDS = 'doctor|ಡಾಕ್ಟರ್|ವೈದ್ಯರು|डॉक्टर|डाक्टर';
+const SPEAKER = new RegExp(`(?<![\\p{L}\\p{M}])(${clean(`${DOCTOR_WORDS}|patient|ರೋಗಿ|ಪೇಷಂಟ್|मरीज़|मरीज|रोगी|पेशेंट`)})\\s*[:：]`, 'iu');
+const DOCTOR = word(DOCTOR_WORDS);
 
 function extract(text) {
   const items = [];
   const unparsed = [];
-  const parts = String(text).split(/\b(doctor|patient)\s*:/i);
+  const parts = clean(text).split(SPEAKER);
   const chunks = [{ text: parts[0], speaker: true }];
   for (let i = 1; i < parts.length; i += 2) {
-    if (parts[i].toLowerCase() === 'doctor') chunks.push({ text: parts[i + 1], speaker: false });
+    if (parts[i].search(DOCTOR) === 0) chunks.push({ text: parts[i + 1], speaker: false });
   }
   for (const chunk of chunks) {
     const sentences = chunk.text
       .replace(/[;!?।]|(?<!\b(?:tab|cap|inj))\.(?!\d)|(?<!\d|\btab|\bcap|\binj)\./gi, '$&\n')
       .split('\n').map((s) => s.trim()).filter(Boolean);
+    // A negation or condition just before a medicine sentence may govern it.
+    let leadIn = null;
     for (const sentence of sentences) {
-      const lower = normalise(sentence);
-      let found = mentions(sentence);
+      const read = canonical(sentence);
+      const lower = normalise(read);
+      let found = mentions(read);
+      const governing = leadIn;
+      leadIn = !found.length && /\b(?:stop|don'?t|do not|never|avoid|if|when|unless|agar|in case)\b/.test(lower) ? sentence : null;
       if (!found.length) {
         const followUp = /\b(?:come back|review|follow[ -]?up)\b/.test(lower);
         if (items.length && (CANCELS.test(lower) || (!followUp && [CHANGES, TABLET_COUNT, TIME_OF_DAY].some((p) => p.test(lower))))) {
           amend(items, sentence, lower);
           continue;
         }
-        const dosed = [TRIPLE, ...PHRASES.map((p) => p[0])].some((p) => lower.search(p) >= 0) || /\d(-\d){2,}/.test(lower);
+        const dosed = [TRIPLE, ...PHRASES.map((p) => p[0])].some((p) => lower.search(p) >= 0) || /\d(-\d){2,}/.test(lower)
+          || (TIME_OF_DAY.test(lower) && /\b(days?|weeks?|tablets?)\b/.test(lower));
+        // Block rather than guess: an unrecognised later sentence may change what was said.
+        if (items.length && !benign(sentence)) amend(items, sentence, lower);
         if (!dosed) {
           if (/\d|\b(take|also|tab|tablets?|cap|capsules?|syrup)\b/.test(lower) || SPARE_NUMBER.test(lower)) unparsed.push(sentence);
           continue;
         }
-        const word = (sentence.match(/[A-Za-z]+/g) || []).find((w) => !STOPWORDS.has(w.toLowerCase()));
-        found = [{ med: null, word: word || '', start: 0 }];
+        const first = (read.match(/[A-Za-z]+/g) || []).find((w) => !STOPWORDS.has(w.toLowerCase()));
+        found = [{ med: null, word: first || '', start: 0 }];
       }
-      const lead = normalise(sentence.slice(0, found[0].start));
+      const lead = normalise(read.slice(0, found[0].start));
+      const earlier = items.length;
       if (TAKES_BACK.test(lead)) amend(items, sentence, lead);
-      const rest = lower.replace(AFTER, ' ').replace(BEFORE, ' ');
-      const cancelled = CANCEL.test(rest) || NEGATED_FOOD.test(lower);
+      const cancelled = CANCEL.test(lower) || NEGATED_FOOD.test(lower);
       found.forEach((mention, i) => {
         // A medicine-less dose sentence is parsed whole; its first word may not be at position 0.
         const wholeSentence = !mention.med && mention.start === 0 && !lower.startsWith(mention.word.toLowerCase());
-        const segment = sentence.slice(mention.start, found[i + 1]?.start);
-        const parsed = parseSegment(segment, wholeSentence ? { med: null, word: '' } : mention,
-          i === 0 ? sentence.slice(0, mention.start) : '');
+        const segment = read.slice(mention.start, found[i + 1]?.start).replace(/~/g, '');
+        const native = read[mention.start + mention.word.length] === '~';
+        const parsed = parseSegment(segment, wholeSentence ? { med: null, word: '' } : { ...mention, native },
+          i === 0 ? read.slice(0, mention.start).replace(/~/g, '') : '');
+        if (native && mention.med) parsed.heard = sentence.match(word(mention.med.native))?.[0] || parsed.heard;
         if (wholeSentence) parsed.name = parsed.heard = mention.word || 'unknown';
         if (TABLET_COUNT.test(lower)) {
           parsed.slots = null;
@@ -264,8 +396,25 @@ function extract(text) {
         }
         if (chunk.speaker) parsed.flags.push('speaker');
         if (cancelled) parsed.flags.push('cancelled');
-        items.push({ id: items.length + 1, ...parsed, source: sentence, opened: false, confirmed: false, removed: false });
+        items.push({ id: items.length + 1, ...parsed, source: sentence, quotes: [sentence], opened: false, confirmed: false, removed: false });
       });
+      // Unread words anywhere in a sentence may govern its other medicines, or the one before it.
+      const added = items.slice(earlier);
+      if (added.some((item) => item.unread)) {
+        for (const item of added) {
+          item.slots = null;
+          if (!item.flags.includes('unsupported')) item.flags.push('unsupported');
+        }
+        if (earlier) amend(items.slice(0, earlier), sentence, '');
+      }
+      for (const item of added) {
+        delete item.unread;
+        if (governing) {
+          item.flags.push('conflict');
+          item.source = `${governing} ${item.source}`;
+          item.quotes.unshift(governing);
+        }
+      }
     }
   }
   for (const item of items) {
@@ -302,24 +451,86 @@ function blockers(items, elapsed) {
 // shortcut: no dates or course end; add scheduler in full build
 function nextDose(items, hour) {
   const due = (slot) => items.filter((i) => i.slots && i.slots[slot] > 0);
-  const all = [8, 14, 20].map((at, slot) => ({ at, slot, items: due(slot) })).filter((s) => s.items.length);
+  const all = [8, 14, 18, 21].map((at, slot) => ({ at, slot, items: due(slot) })).filter((s) => s.items.length);
   const today = all.find((s) => s.at > hour);
   const pick = today || all[0];
   return pick ? { slot: pick.slot, tomorrow: !today, items: pick.items } : null;
 }
 
-const SLOT_HI = ['सुबह', 'दोपहर', 'रात'];
-const FOOD_HI = { after: 'खाने के बाद', before: 'खाने से पहले' };
-const lookHi = (name) => findMedicine(name)?.look.hi || 'पहचान के लिए डॉक्टर या दवा दुकानदार से पूछें';
-const doseHi = (item, slot) => [`${item.name} ${item.strength}`, `${item.slots[slot]} गोली`, lookHi(item.name), FOOD_HI[item.food]]
-  .filter(Boolean).join(', ');
-const reminderLines = (items) => SLOT_HI.flatMap((label, slot) => items.filter((i) => i.slots[slot] > 0)
-  .map((i) => `${label}: ${doseHi(i, slot)}, ${i.days} दिन`));
+// Patient-facing wording. Kannada and Hindi are not checked by native speakers.
+const L = {
+  en: { voice: 'en-IN', language: 'English',
+    slot: ['Morning', 'Afternoon', 'Evening', 'Night'],
+    plain: ['in the morning', 'in the afternoon', 'in the evening', 'at night'],
+    after: ['after breakfast', 'after lunch', 'in the evening after food', 'after dinner'],
+    before: ['before breakfast', 'before lunch', 'in the evening before food', 'before dinner'],
+    take: (what, when, n, look) => `Take ${n > 1 ? 'two' : 'one'} ${what} ${n > 1 ? 'tablets' : 'tablet'} ${when} (${look}).`,
+    ask: 'ask your doctor or pharmacist how to recognise it', days: (d) => `For ${d} days.`,
+    none: 'There is no medicine due. Ask your doctor.', next: (t) => (t ? 'Your next dose is tomorrow.' : 'Here is your next dose.'),
+    check: 'Check the name on the strip.', title: (n) => `Medicines for ${n}`, footer: 'Always check the medicine name on the strip. Ask your doctor if you have questions.',
+    words: ['Medicine', 'Time', 'Phone'], labels: ['What do I take now?', 'My reminders', 'Call me'], call: 'You will get a call. (simulated)' },
+  hi: { voice: 'hi-IN', language: 'Hindi',
+    slot: ['सुबह', 'दोपहर', 'शाम', 'रात'],
+    plain: ['सुबह', 'दोपहर में', 'शाम को', 'रात को'],
+    after: ['सुबह नाश्ते के बाद', 'दोपहर के खाने के बाद', 'शाम को खाने के बाद', 'रात के खाने के बाद'],
+    before: ['सुबह नाश्ते से पहले', 'दोपहर के खाने से पहले', 'शाम को खाने से पहले', 'रात के खाने से पहले'],
+    take: (what, when, n, look) => `${when} ${what} की ${n > 1 ? 'दो गोलियाँ' : 'एक गोली'} लीजिए (${look})।`,
+    ask: 'पहचान के लिए डॉक्टर या दवा दुकानदार से पूछें', days: (d) => `${d} दिन तक।`,
+    none: 'अभी कोई दवा नहीं है। डॉक्टर से पूछें।', next: (t) => (t ? 'आपकी अगली खुराक कल है।' : 'यह आपकी अगली खुराक है।'),
+    check: 'पत्ते पर नाम जाँचें।', title: (n) => `${n} के लिए दवा`, footer: 'पत्ते पर दवा का नाम ज़रूर जाँचें। सवाल हो तो डॉक्टर से पूछें।',
+    words: ['दवा', 'समय', 'फ़ोन'], labels: ['अभी कौन सी दवा लूँ?', 'मेरी याद दिलाने वाली बातें', 'मुझे फ़ोन करें'], call: 'आपको फ़ोन आएगा। (simulated)' },
+  kn: { voice: 'kn-IN', language: 'Kannada',
+    slot: ['ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ', 'ರಾತ್ರಿ'],
+    plain: ['ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ', 'ರಾತ್ರಿ'],
+    after: ['ಬೆಳಿಗ್ಗೆ ತಿಂಡಿ ಆದ ಮೇಲೆ', 'ಮಧ್ಯಾಹ್ನ ಊಟ ಆದ ಮೇಲೆ', 'ಸಂಜೆ ಊಟ ಆದ ಮೇಲೆ', 'ರಾತ್ರಿ ಊಟ ಆದ ಮೇಲೆ'],
+    before: ['ಬೆಳಿಗ್ಗೆ ತಿಂಡಿಗೆ ಮೊದಲು', 'ಮಧ್ಯಾಹ್ನ ಊಟಕ್ಕೆ ಮೊದಲು', 'ಸಂಜೆ ಊಟಕ್ಕೆ ಮೊದಲು', 'ರಾತ್ರಿ ಊಟಕ್ಕೆ ಮೊದಲು'],
+    take: (what, when, n, look) => `${when} ${what} ${n > 1 ? 'ಎರಡು ಮಾತ್ರೆ' : 'ಒಂದು ಮಾತ್ರೆ'} ತೆಗೆದುಕೊಳ್ಳಿ (${look}).`,
+    ask: 'ಗುರುತಿಸಲು ವೈದ್ಯರನ್ನು ಅಥವಾ ಔಷಧ ಅಂಗಡಿಯವರನ್ನು ಕೇಳಿ', days: (d) => `${d} ದಿನ.`,
+    none: 'ಈಗ ಯಾವ ಔಷಧಿಯೂ ಇಲ್ಲ. ವೈದ್ಯರನ್ನು ಕೇಳಿ.', next: (t) => (t ? 'ನಿಮ್ಮ ಮುಂದಿನ ಔಷಧಿ ನಾಳೆ.' : 'ನಿಮ್ಮ ಮುಂದಿನ ಔಷಧಿ ಇದು.'),
+    check: 'ಮಾತ್ರೆ ಪಟ್ಟಿಯ ಮೇಲಿನ ಹೆಸರನ್ನು ನೋಡಿ.', title: (n) => `${n} ಅವರ ಔಷಧಿಗಳು`, footer: 'ಪಟ್ಟಿಯ ಮೇಲಿನ ಔಷಧಿಯ ಹೆಸರನ್ನು ತಪ್ಪದೆ ನೋಡಿ. ಪ್ರಶ್ನೆ ಇದ್ದರೆ ವೈದ್ಯರನ್ನು ಕೇಳಿ.',
+    words: ['ಔಷಧಿ', 'ಸಮಯ', 'ಫೋನ್'], labels: ['ಈಗ ಯಾವ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳಬೇಕು?', 'ನನ್ನ ನೆನಪೋಲೆಗಳು', 'ನನಗೆ ಫೋನ್ ಮಾಡಿ'], call: 'ನಿಮಗೆ ಫೋನ್ ಬರುತ್ತದೆ. (simulated)' },
+};
+const doseText = (item, slot, lang) => L[lang].take(`${item.name} ${item.strength}`, L[lang][item.food || 'plain'][slot],
+  item.slots[slot], findMedicine(item.name)?.look[lang] || L[lang].ask);
+const reminderLines = (items, lang) => L[lang].slot.flatMap((label, slot) => items.filter((i) => i.slots[slot] > 0)
+  .map((i) => {
+    const said = `${doseText(i, slot, lang)} ${L[lang].days(i.days)}`;
+    return said.startsWith(label) ? said : `${label}: ${said}`;
+  }));
 
-function spokenDose(next) {
-  if (!next) return 'कोई दवा नहीं है। डॉक्टर से पूछें।';
-  const lines = next.items.map((i) => `${doseHi(i, next.slot)}।`).join(' ');
-  return `अगली खुराक ${next.tomorrow ? 'कल ' : ''}${SLOT_HI[next.slot]} को: ${lines} पत्ते पर नाम जाँचें।`;
+function spokenDose(next, lang) {
+  const t = L[lang];
+  if (!next) return t.none;
+  return [t.next(next.tomorrow), ...next.items.map((i) => doseText(i, next.slot, lang)), t.check].join(' ');
+}
+
+// View only, never feeds extraction: hand-written lines for unedited samples, otherwise card templates.
+const VIEW_WORDS = {
+  en: ['needs review', 'cancelled', 'from extracted card, check original', 'not translated'],
+  hi: ['जाँच ज़रूरी है', 'रद्द', 'निकाले गए कार्ड से, मूल देखें', 'अनुवाद नहीं हुआ'],
+  kn: ['ಪರಿಶೀಲನೆ ಬೇಕು', 'ರದ್ದು', 'ಕಾರ್ಡ್\u200cನಿಂದ ತೆಗೆದದ್ದು, ಮೂಲ ನೋಡಿ', 'ಅನುವಾದ ಆಗಿಲ್ಲ'],
+};
+function translate(text, lang) {
+  const sample = Object.keys(SAMPLES).find((k) => SAMPLES[k] === text);
+  if (sample) return LINES.map((line) => ({ original: line[sample], text: line[lang], lang }));
+  const { items } = extract(text);
+  const [review, cancelled, fromCard, untranslated] = VIEW_WORDS[lang];
+  let patient = false;
+  return text.split('\n').filter((l) => l.trim()).map((original) => {
+    const line = clean(original);
+    const label = line.match(SPEAKER)?.[1];
+    if (label) patient = label.search(DOCTOR) !== 0;
+    // A line holding any patient speech is never rewritten as an instruction.
+    const mine = patient ? [] : items.filter((i) => i.quotes.some((q) => line.includes(q)));
+    if (!mine.length) return { original, text: `${original} [${untranslated}]`, lang: '' };
+    const said = mine.map((i) => {
+      const status = state(i);
+      if (status === 'cancelled') return `${i.name}: ${cancelled}.`;
+      if (status === 'block') return `${i.name}: ${review}.`;
+      return [...i.slots.flatMap((n, slot) => (n ? [doseText(i, slot, lang)] : [])), L[lang].days(i.days)].join(' ');
+    });
+    return { original, text: `${said.join(' ')} [${fromCard}]`, lang };
+  });
 }
 
 function init() {
@@ -339,6 +550,7 @@ function init() {
     'strength-differs': (i) => `Spoken strength differs from the list (${findMedicine(i.name)?.strength || 'see list'}).`,
     conflict: () => 'Conflicting or negated instructions in this sentence.',
     unsupported: () => 'Dose or instruction this demo cannot read. Check the sentence.',
+    script: (i) => `Name heard in Indian script (${i.heard}). Check it is ${i.name}.`,
     suffix: (i) => `Heard "${i.heard}": this may be a different combination medicine.`,
     duplicate: () => 'The same medicine appears more than once.',
     restored: () => 'Restored after being cancelled. Check it.',
@@ -353,7 +565,7 @@ function init() {
     speaker: () => 'No speaker label; assumed to be the doctor.',
     cancelled: () => 'The doctor appears to have cancelled or negated this.',
   };
-  const doseWords = (slots) => ['morning', 'afternoon', 'night'].map((w, i) => `${w} ${slots[i]}`).join(', ');
+  const doseWords = (slots) => TIMES.flatMap((w, i) => (slots[i] ? [`${w} ${slots[i]}`] : [])).join(', ');
   const say = (message) => { $('#status').textContent = message; };
   const ICONS = {
     clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2',
@@ -414,7 +626,7 @@ function init() {
     if (field === 'name') item.name = raw.toLowerCase() === 'unknown' ? '' : raw;
     if (field === 'strength') item.strength = /^\d+(\.\d+)?\s*(mg|mcg|g)$/i.test(raw) ? raw : '';
     if (field === 'slots') {
-      const m = raw.match(/^([0-2])\s*-\s*([0-2])\s*-\s*([0-2])$/);
+      const m = raw.match(/^([0-2])\s*-\s*([0-2])\s*-\s*([0-2])\s*-\s*([0-2])$/);
       item.slots = m && raw.match(/[12]/) ? m.slice(1).map(Number) : null;
     }
     if (field === 'food') item.food = raw || null;
@@ -455,7 +667,7 @@ function init() {
 
   const heading = (item) => [item.name || 'Name missing', ' ', el('strong', { textContent: item.strength || 'Strength not stated' })];
   const summary = (item) => [
-    el('div', { className: 'dose' }, ...['Morning', 'Afternoon', 'Night'].map((name, i) => el('div',
+    el('div', { className: 'dose' }, ...L.en.slot.map((name, i) => el('div',
       { className: item.slots?.[i] ? 'slot on' : 'slot' },
       el('span', { textContent: name }), el('strong', { textContent: item.slots ? String(item.slots[i]) : '?' })))),
     el('p', { textContent: `Food: ${item.food ? `${item.food} food` : 'Not stated'}. Days: ${item.days ?? 'Not stated'}.` }),
@@ -486,7 +698,7 @@ function init() {
         card.append(el('div', { className: 'fields' },
           field(item, 'name', 'Name', item.name, { type: 'text', autocomplete: 'off' }),
           field(item, 'strength', 'Strength (e.g. 500 mg)', item.strength, { type: 'text', autocomplete: 'off' }),
-          field(item, 'slots', 'Dose M-A-N (each 0-2)', item.slots?.join('-'), { type: 'text', autocomplete: 'off' }),
+          field(item, 'slots', 'Dose morning-afternoon-evening-night (e.g. 1-0-0-1)', item.slots?.join('-'), { type: 'text', autocomplete: 'off' }),
           field(item, 'food', 'Food', item.food),
           field(item, 'days', 'Days (1-365)', item.days, { type: 'number', min: 1, max: 365 })));
         card.querySelector('input').setAttribute('list', 'medicines');
@@ -558,19 +770,22 @@ function init() {
         el('tbody', {}, ...items.map((i) => row('td', [i.name, i.strength, `${i.slots.join('-')} (${doseWords(i.slots)})`,
           i.food ? `${i.food} food` : '', String(i.days)])))),
       el('p', { textContent: 'Simulated approval (demo)' }));
-    const back = el('div', { className: 'page back', lang: 'hi' },
-      el('h3', { textContent: `${patient.name} के लिए दवा` }),
-      el('ul', {}, ...reminderLines(items).map((line) => el('li', { textContent: line }))),
-      el('p', { textContent: 'पत्ते पर दवा का नाम ज़रूर जाँचें। सवाल हो तो डॉक्टर से पूछें।' }));
+    const t = L[patient.lang];
+    const back = el('div', { className: 'page back', lang: patient.lang },
+      el('h3', { textContent: t.title(patient.name) }),
+      el('ul', {}, ...reminderLines(items, patient.lang).map((line) => el('li', { textContent: line }))),
+      el('p', { textContent: t.footer }));
     return [front, back];
   }
 
-  function speak(text) {
+  function speak(text, lang) {
     const synth = window.speechSynthesis;
     synth?.cancel();
     $('#spoken').textContent = text;
-    const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('hi') && v.localService === true);
-    $('#voice').textContent = voice ? '' : 'no offline Hindi voice';
+    const local = (synth?.getVoices() || []).filter((v) => v.localService === true);
+    const tag = (v) => v.lang.toLowerCase().replace('_', '-');
+    const voice = local.find((v) => tag(v) === L[lang].voice.toLowerCase()) || local.find((v) => tag(v).split('-')[0] === lang);
+    $('#voice').textContent = voice ? '' : `no offline ${L[lang].language} voice`;
     if (!voice) return;
     const talking = (on) => () => $('.handset')?.classList.toggle('talking', on);
     synth.speak(Object.assign(new SpeechSynthesisUtterance(text),
@@ -591,14 +806,24 @@ function init() {
       node.setAttribute('aria-label', label);
       return node;
     };
-    $('#phone').replaceChildren(el('div', { className: 'handset', lang: 'hi' },
-      tile(el('img', { src: 'logo.png', alt: '' }), 'दवा', 'दवा: अभी कौन सी दवा लूँ?',
-        () => speak(spokenDose(nextDose(done.items, new Date().getHours()))), 'ask'),
+    const { lang } = done.patient;
+    const t = L[lang];
+    const picture = (n, node, onclick, className) => tile(node, t.words[n], `${t.words[n]}: ${t.labels[n]}`, onclick, className);
+    $('#phone').replaceChildren(el('div', { className: 'handset', lang },
+      picture(0, el('img', { src: 'logo.png', alt: '' }),
+        () => speak(spokenDose(nextDose(done.items, new Date().getHours()), lang), lang), 'ask'),
       el('div', { className: 'more' },
-        tile(icon(ICONS.clock), 'समय', 'समय: मेरी याद दिलाने वाली बातें', () => speak(reminderLines(done.items).join('।\n')), 'times'),
-        tile(icon(ICONS.phone), 'फ़ोन', 'फ़ोन: मुझे फ़ोन करें', () => speak('फ़ोन आएगा। (simulated / नकली कॉल)'), 'call')),
+        picture(1, icon(ICONS.clock), () => speak(reminderLines(done.items, lang).join('\n'), lang), 'times'),
+        picture(2, icon(ICONS.phone), () => speak(t.call, lang), 'call')),
       el('p', { id: 'spoken', ariaLive: 'polite' }),
       el('p', { id: 'voice', lang: 'en' })));
+  }
+
+  function renderTranslation() {
+    const lang = $('#view').value;
+    const text = $('#transcript').value;
+    $('#translation').replaceChildren(...(lang && text.trim() ? translate(text, lang).map((row) => el('li', {},
+      el('p', { textContent: row.text, lang: row.lang }), el('p', { className: 'original', textContent: row.original }))) : []));
   }
 
   PATIENTS.forEach((patient, index) => {
@@ -607,20 +832,25 @@ function init() {
       app.patient = index;
       $('#transcript').value = '';
       reset();
+      renderTranslation();
       say(`Patient changed to ${patient.en}. Consultation cleared.`);
     });
     $('#patients').append(el('label', { className: 'choice' }, radio,
-      el('span', { textContent: `${patient.name} (${patient.en}), ${patient.phone}, ${patient.lang}` })));
+      el('span', { textContent: `${patient.name} (${patient.en}), ${patient.phone}, ${patient.language}` })));
   });
   $('#medicines').append(...MEDICINES.map((m) => el('option', { value: m.name })));
   for (let n = 1; n <= 5; n++) $(`#tab${n}`).addEventListener('click', () => show(n));
   $('#next').addEventListener('click', () => show(2));
-  $('#transcript').addEventListener('input', reset);
-  $('#sample').addEventListener('click', () => {
-    reset();
-    $('#transcript').value = SAMPLE;
-    say('Sample consultation loaded.');
-  });
+  $('#transcript').addEventListener('input', () => { reset(); renderTranslation(); });
+  $('#view').addEventListener('change', renderTranslation);
+  for (const lang of Object.keys(SAMPLES)) {
+    $(`#sample-${lang}`).addEventListener('click', () => {
+      reset();
+      $('#transcript').value = SAMPLES[lang];
+      renderTranslation();
+      say(`${L[lang].language} sample consultation loaded.`);
+    });
+  }
   $('#extract').addEventListener('click', () => {
     reset();
     Object.assign(app, extract($('#transcript').value));
@@ -638,11 +868,12 @@ function init() {
   }, 1000);
   // Browsers may restore typed text on reload; nothing is meant to survive it.
   $('#transcript').value = '';
+  $('#view').value = '';
   reset();
   show(1);
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { MEDICINES, PATIENTS, SAMPLE, extract, state, lockSeconds, blockers, nextDose, spokenDose };
+  module.exports = { MEDICINES, PATIENTS, SAMPLES, LINES, extract, translate, state, lockSeconds, blockers, nextDose, spokenDose, reminderLines };
 }
 if (typeof document !== 'undefined') init();

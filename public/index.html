@@ -40,9 +40,19 @@
         placeholder="Doctor: ... (typing and pasting also work)"></textarea>
       <p id="warning" class="warning">Wispr Flow and browser speech services may process audio or text off this device. Use made-up speech only.</p>
       <div class="actions">
-        <button type="button" id="sample">Load sample</button>
+        <button type="button" id="sample-en">Load English sample</button>
+        <button type="button" id="sample-kn">Load <span lang="kn">ಕನ್ನಡ</span> sample</button>
+        <button type="button" id="sample-hi">Load <span lang="hi">हिन्दी</span> sample</button>
         <button type="button" id="extract" class="primary">Extract</button>
       </div>
+      <label for="view">Show transcript in:</label>
+      <select id="view">
+        <option value="">Original</option>
+        <option value="en">English</option>
+        <option value="kn" lang="kn">ಕನ್ನಡ</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+      </select>
+      <ol id="translation" aria-live="polite"></ol>
     </section>
 
     <section id="s3" aria-labelledby="h3" hidden>

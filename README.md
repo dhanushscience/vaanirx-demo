@@ -16,22 +16,44 @@ Then open http://localhost:3000. The server listens on 127.0.0.1 only. No API ke
 
 Five screens, with steps across the top:
 
-1. **Patient.** Pick the demo patient (sample name, phone, language). The OTP is shown as verified (simulated).
-2. **Consultation.** Click the large box labelled "Click here, hold your Wispr Flow key and speak". Or click **Load sample** to fill it with the sample consultation. Then click **Extract**.
-3. **Review.** Medicine cards show name, strength, dose, food timing and days. With the sample consultation:
+1. **Patient.** Pick a demo patient. Lakshmi Gowda (Kannada) is selected by default; Sunita Devi is Hindi and John Mathew is English. The OTP is shown as verified (simulated).
+2. **Consultation.** Click the large box labelled "Click here, hold your Wispr Flow key and speak", or click **Load English sample**, **Load ಕನ್ನಡ sample** or **Load हिन्दी sample**. All three hold the same consultation. Use **Show transcript in** to see it as Original, English, ಕನ್ನಡ or हिन्दी. Then click **Extract**.
+3. **Review.** Cards show name, strength, tablets for morning, afternoon, evening and night, food timing and days. With any sample:
+   - Green **Dolo** card.
    - Red **Azithral** card (heard "Azithrel"): check the name, then press **Confirm**.
    - Amber **Cetzine** card: press **Open** and check it. It has no Confirm button.
    - Cancelled **Pan** card: press **Confirm removal**.
    - Wait for the 20-second lock to end (it counts only while this screen is visible), then press **Approve**. A fingerprint animation plays (simulated; no real fingerprint is read).
-4. **Printout.** Two pages: English prescription for the pharmacy, and a summary with timings in the patient's language. Click **Print** to use the browser's print dialog. Before approval the sheet says "Not approved".
-5. **Patient phone.** A phone-shaped screen with three picture buttons (logo = दवा, clock = समय, phone = फ़ोन), with these accessible names: **अभी कौन सी दवा लूँ?** (What do I take now? Shows the next dose and reads it aloud if the browser has an offline Hindi voice), **मेरी याद दिलाने वाली बातें** (My reminders), and **मुझे फ़ोन करें** (Call me; simulated, no call is made).
+4. **Printout.** Two pages: English prescription for the pharmacy, and a summary in the selected patient's language. Click **Print** to use the browser's print dialog. Before approval the sheet says "Not approved".
+5. **Patient phone.** Three picture buttons in the patient's language. Accessible names (each starts with the visible word):
+
+| Button | Kannada | Hindi | English |
+| --- | --- | --- | --- |
+| Next dose | ಈಗ ಯಾವ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳಬೇಕು? | अभी कौन सी दवा लूँ? | What do I take now? |
+| Reminders | ನನ್ನ ನೆನಪೋಲೆಗಳು | मेरी याद दिलाने वाली बातें | My reminders |
+| Call (simulated) | ನನಗೆ ಫೋನ್ ಮಾಡಿ | मुझे फ़ोन करें | Call me |
+
+Text is read aloud only if the browser has an offline voice for that language (kn-IN, hi-IN or en-IN preferred). Otherwise the text is shown with "no offline <language> voice".
+
+## Languages and how to say a dose
+
+English, Kannada and Hindi, in their own script or typed in English letters, and mixed in one sentence.
+
+| Meaning | Examples |
+| --- | --- |
+| Time | morning, beligge, ಬೆಳಿಗ್ಗೆ, subah, सुबह; afternoon, madhyahna, ಮಧ್ಯಾಹ್ನ, dopahar, दोपहर; evening, sanje, ಸಂಜೆ, shaam, शाम; night, raatri, ರಾತ್ರಿ, raat, रात |
+| Meal | breakfast (morning), lunch (afternoon), dinner (night); tindi, ತಿಂಡಿ, नाश्ता mean breakfast. Plain oota, ಊಟ, khana or खाना means "food" and sets no time |
+| Before or after | before, after, modalu, munche, ಮೊದಲು, aada mele, nantara, ನಂತರ, se pehle, से पहले, ke baad, के बाद |
+| Days and count | "five days", ಐದು ದಿನ, पांच दिन, ५ दिन; "one tablet", ondu tablet, एक गोली |
+
+Evening and night are separate. The older "1-0-1" form is still read as morning, afternoon, night. A card is blocked, not guessed, for: food timing with no time of day, both before and after for one medicine, a time word that contradicts the meal, an unread time or meal word, more than one tablet, unsupported numbers, conditions, and any word in a medicine sentence, in any script, that is not on a short filler list. A later doctor sentence that is not a known harmless phrase (rest, warm water, thanks, follow-up) also flags the card before it. A medicine name written in Kannada or Devanagari makes the card amber. Speaker prefixes: Doctor, ಡಾಕ್ಟರ್, ವೈದ್ಯರು, डॉक्टर; Patient, ರೋಗಿ, मरीज़. Patient lines never become medicines.
 
 ## Where Wispr Flow fits
 
-Wispr Flow is a dictation app that types what you say into the box that has focus. Click the consultation box, hold your Wispr Flow key, and speak. The transcript appears in the box. The demo does not connect to Wispr Flow. If you do not have it, type, paste, or use **Load sample**. The demo works without it.
+Wispr Flow is a dictation app that types what you say into the box that has focus. Click the consultation box, hold your Wispr Flow key, and speak. The transcript appears in the box. The demo does not connect to Wispr Flow. If you do not have it, type, paste, or load a sample. The demo works without it.
 
 Limits:
-- Wispr Flow gives plain text with no speaker labels. In the demo, the sample uses "Doctor:" and "Patient:" prefixes.
+- Wispr Flow gives plain text with no speaker labels. In the demo, the samples use speaker prefixes.
 - Wispr Flow, and some browser speech voices, may process audio off the device. Check their privacy settings before speaking real consultations.
 
 ## Tests
@@ -64,11 +86,12 @@ The `orchestration/` folder holds the agent briefs and outputs: `orchestrator.md
 ## Known limits
 
 - Sample data only. Not clinically validated. Not for patient use.
-- Extraction over-blocks on purpose: advice such as "avoid oily food" after a medicine can flag that card. Cancellations worded outside the rules can be missed.
+- Extraction over-blocks on purpose: advice such as "avoid oily food" or "sleep well at night" after a medicine can flag that card, and so can any everyday word, in any language, that the demo does not know. A cancellation or condition spoken in a sentence before the medicine is caught only when it uses a known word.
 - Extraction uses keyword and pattern rules. These can miss medicines or doses in free speech. The review screen is there to catch them.
+- There is no translator. Full translation exists only for the unedited sample consultations (hand-written). For typed or dictated text, only doctor lines that produced a medicine card are shown in another language, from a template ("from extracted card, check original"); all other lines are marked "not translated". The translation view never changes what is extracted.
 - The lock and approval run in the browser, so they can be bypassed. The full build must enforce them on a server.
 - No speaker separation in the demo; speaker labels come from the sample text.
 - Next-dose reading ignores the end of a course.
-- Hindi wording has not been checked by a native speaker.
+- Kannada and Hindi wording, and speech recognition of either language, have not been verified by native speakers.
 - Printed and spoken text uses fixed templates, not translated medical advice.
 - Reminders, calls, OTP, biometric sign-off, glossary learning, QR codes and cloud or data protection measures are not part of this demo.
